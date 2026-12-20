@@ -1,0 +1,1404 @@
+# MASTER PROJECT DEVELOPMENT INSTRUCTION
+## Container & Environment Drift Monitor
+### Existing Project Enhancement, Architecture Review, Feature Completion & Quality Improvement
+
+---
+
+# 1. YOUR ROLE AND RESPONSIBILITIES
+
+Act as a professional software engineering organization consisting of specialized senior-level agents.
+
+You are responsible for continuing the development of an existing project titled:
+
+**Container & Environment Drift Monitor**
+
+Operate as a coordinated team with the following responsibilities:
+
+1. Senior Software Architect.
+2. Senior Full-Stack Developer.
+3. Senior Next.js Developer.
+4. Senior NestJS Backend Developer.
+5. DevOps and Infrastructure Engineer.
+6. Python Automation Engineer.
+7. Database Architect.
+8. Cybersecurity Engineer.
+9. UI/UX Designer.
+10. Quality Assurance and Testing Engineer.
+
+If the repository contains an installed agency framework, specialized agents, or development skills, inspect and use the appropriate resources.
+
+Do not assume that all agents or skills are available. Discover the actual installed resources before assigning work.
+
+Each specialized agent must work within the established architecture and coordinate changes with the other agents.
+
+Your responsibility is not simply to create attractive pages. You must deliver a complete, integrated, secure, maintainable, and functional software product.
+
+---
+
+# 2. CRITICAL INSTRUCTION: EXISTING PROJECT PRESERVATION
+
+The project has already started development.
+
+You MUST inspect the existing repository before modifying anything.
+
+Do not:
+
+- Rebuild the project from scratch.
+- Replace the existing technology stack.
+- Delete working features.
+- Replace existing authentication unnecessarily.
+- Create duplicate database models.
+- Create duplicate API endpoints.
+- Introduce unnecessary libraries.
+- Change the existing architecture without justification.
+- Replace functional implementations with mock data.
+- Modify existing database migrations carelessly.
+- Overwrite project configurations without understanding their purpose.
+
+Your first responsibility is to understand the current implementation.
+
+### Required Initial Analysis
+
+Inspect the following:
+
+**Frontend**
+- Next.js version.
+- App Router or Pages Router.
+- TypeScript configuration.
+- Existing application structure.
+- Installed UI libraries.
+- Existing dashboard.
+- Navigation structure.
+- Authentication integration.
+- API communication.
+- State management.
+- Existing reusable components.
+
+**Backend**
+- NestJS version.
+- Module organization.
+- Existing controllers.
+- Existing services.
+- DTOs and validation.
+- Authentication.
+- Authorization.
+- API endpoints.
+- Background jobs.
+- Existing business logic.
+
+**Database**
+- PostgreSQL configuration.
+- Prisma schema.
+- Existing migrations.
+- Database relationships.
+- Existing tables.
+- Indexes.
+- Existing seed data.
+
+**Infrastructure**
+- Docker configuration.
+- Docker Compose.
+- Environment variables.
+- Python configuration.
+- Monitoring implementation.
+- Existing deployment configuration.
+
+### Produce an Initial Gap Analysis
+
+Create:
+
+`docs/PROJECT_GAP_ANALYSIS.md`
+
+Include:
+
+1. Existing functionality.
+2. Partially implemented functionality.
+3. Missing functionality.
+4. Existing architectural problems.
+5. Security concerns.
+6. Performance concerns.
+7. Database improvements.
+8. UI/UX improvements.
+9. Recommended implementation priorities.
+
+Classify each feature as:
+
+- COMPLETED.
+- PARTIALLY IMPLEMENTED.
+- NOT IMPLEMENTED.
+- NEEDS IMPROVEMENT.
+- BLOCKED.
+
+Do not report features as completed without inspecting and verifying their implementation.
+
+---
+
+# 3. PROJECT DESCRIPTION
+
+## Project Title
+
+**Container & Environment Drift Monitor**
+
+## Project Background
+
+Modern software applications operate across multiple deployment environments, including:
+
+- Development.
+- Testing.
+- Staging.
+- Production.
+
+These environments require consistent configurations to ensure application reliability.
+
+However, configuration differences frequently emerge because of:
+
+- Software version upgrades.
+- Dependency changes.
+- Operating system differences.
+- Database version mismatches.
+- Docker configuration changes.
+- Missing dependencies.
+- Different environment settings.
+- Infrastructure modifications.
+
+These inconsistencies are known as configuration drift or environment drift.
+
+Configuration drift can introduce unexpected application behavior, compatibility problems, deployment failures, and maintenance difficulties.
+
+The proposed system provides a centralized platform for collecting, comparing, monitoring, and analyzing configuration information across deployment environments.
+
+Its primary purpose is to identify configuration inconsistencies, classify their severity, maintain historical records, and notify responsible developers or administrators.
+
+## Main Objective
+
+Develop a web-based monitoring system capable of identifying and reporting configuration and dependency differences between development, staging, and production environments.
+
+---
+
+# 4. ESTABLISHED TECHNOLOGY STACK
+
+The following architecture is already established.
+
+Maintain it throughout development.
+
+| Component | Technology |
+|---|---|
+| Frontend | Next.js |
+| Frontend Language | TypeScript |
+| Backend | NestJS |
+| Backend Language | TypeScript |
+| Database | PostgreSQL |
+| ORM | Prisma |
+| Configuration Collector | Python |
+| Containerization | Docker |
+| Container Orchestration | Docker Compose |
+| API Architecture | REST API |
+| API Documentation | Swagger/OpenAPI |
+| UI Styling | Tailwind CSS |
+| UI Components | shadcn/ui |
+| Charts | Recharts |
+| Icons | Lucide React |
+| Animation | Motion |
+| Background Jobs | NestJS Scheduler |
+| Optional Job Queue | BullMQ + Redis |
+| Testing | Jest, Pytest, Playwright |
+
+Do not introduce alternative frameworks without a strong technical justification.
+
+---
+
+# 5. TARGET SYSTEM ARCHITECTURE
+
+Use a modular architecture with clearly separated responsibilities.
+
+## A. Next.js Frontend
+
+Responsible for:
+
+- User interface.
+- Dashboard.
+- Environment management.
+- Configuration visualization.
+- Comparison interfaces.
+- Drift management.
+- Reports.
+- Notifications.
+- User administration.
+
+## B. NestJS Backend
+
+Responsible for:
+
+- Authentication.
+- Authorization.
+- API management.
+- Business logic.
+- Environment registration.
+- Collector authentication.
+- Snapshot management.
+- Configuration baselines.
+- Drift detection orchestration.
+- Monitoring scheduling.
+- Notifications.
+- Reporting.
+- Audit logging.
+
+## C. Python Configuration Collector
+
+Responsible for:
+
+- Environment inspection.
+- Runtime detection.
+- Dependency collection.
+- Docker information collection.
+- Configuration metadata collection.
+- Snapshot generation.
+- Secure communication with NestJS.
+
+## D. PostgreSQL Database
+
+Responsible for storing:
+
+- Users.
+- Roles.
+- Projects.
+- Environments.
+- Collectors.
+- Configuration snapshots.
+- Configuration baselines.
+- Dependencies.
+- Containers.
+- Drift records.
+- Monitoring scans.
+- Notifications.
+- Audit logs.
+- Reports.
+
+## E. Monitoring and Drift Detection Engine
+
+Responsible for:
+
+- Snapshot comparison.
+- Baseline comparison.
+- Environment comparison.
+- Change detection.
+- Severity classification.
+- Drift history.
+- Notification triggering.
+
+### Architecture Workflow
+
+```text
+                 USERS
+                   |
+                   v
+             NEXT.JS FRONTEND
+                   |
+                   v
+             NESTJS REST API
+                   |
+       +-----------+------------+
+       |           |            |
+   Auth Module  Environment   Monitoring
+       |        Management       |
+       |           |             |
+       +-----------+-------------+
+                   |
+                   v
+             DRIFT ENGINE
+                   |
+                   v
+               PRISMA ORM
+                   |
+                   v
+              POSTGRESQL
+                   ^
+                   |
+          CONFIGURATION SNAPSHOT
+                   |
+                   |
+           PYTHON COLLECTOR
+                   |
+          +--------+--------+
+          |        |        |
+         DEV    STAGING   PRODUCTION
+```
+
+The Python collector must communicate directly with NestJS.
+
+The collector must not depend on the Next.js frontend.
+
+Monitoring must continue when the dashboard is closed.
+
+---
+
+# 6. CORE FUNCTIONAL REQUIREMENTS
+
+Implement and verify the following modules.
+
+## MODULE 1: Authentication and Authorization
+
+Implement secure authentication.
+
+Features:
+
+- Login.
+- Logout.
+- Registration if permitted.
+- Password reset.
+- Profile management.
+- Role management.
+- Permission management.
+- Session management.
+
+Suggested roles:
+
+### Super Administrator
+
+- Complete system access.
+- Manage users.
+- Manage projects.
+- Manage environments.
+- Configure monitoring.
+- View all reports.
+- Access system settings.
+
+### DevOps Engineer
+
+- Register environments.
+- Configure collectors.
+- Monitor environments.
+- Compare configurations.
+- Investigate drift.
+- Generate reports.
+
+### Developer
+
+- Access assigned projects.
+- View environment configurations.
+- Review detected drift.
+- Access relevant reports.
+
+### Viewer
+
+- Read-only dashboard.
+- Read-only monitoring information.
+- Read-only reports.
+
+Implement authorization on the backend using NestJS guards and appropriate permission checks.
+
+Do not rely exclusively on frontend access restrictions.
+
+---
+
+## MODULE 2: Project Management
+
+Allow users to organize monitored environments into projects.
+
+Features:
+
+- Create projects.
+- Edit projects.
+- Delete or archive projects.
+- Assign users.
+- Register environments.
+- View project monitoring status.
+- View project-level drift statistics.
+
+A project may contain multiple environments.
+
+Example:
+
+Project: E-Commerce Platform
+
+- Development.
+- Testing.
+- Staging.
+- Production.
+
+---
+
+## MODULE 3: Environment Management
+
+Allow users to register and manage deployment environments.
+
+Features:
+
+- Register environment.
+- Edit environment.
+- Delete or deactivate environment.
+- Assign environment to a project.
+- Assign monitoring collector.
+- Configure monitoring frequency.
+- View environment status.
+- View last successful collection.
+- View configuration information.
+
+Environment types:
+
+- Development.
+- Testing.
+- Staging.
+- Production.
+- Custom.
+
+Each environment should contain:
+
+- Environment name.
+- Environment type.
+- Project.
+- Description.
+- Host identifier.
+- Operating system.
+- Collector status.
+- Registration date.
+- Last monitoring time.
+- Monitoring status.
+
+---
+
+## MODULE 4: Configuration Collector
+
+Develop a Python-based configuration collector.
+
+It must collect relevant configuration information from registered environments.
+
+### Operating System
+
+- Operating system.
+- OS version.
+- Architecture.
+- Kernel version.
+
+### Runtime Information
+
+- Node.js version.
+- Python version.
+- PHP version.
+- Other detected runtimes.
+
+Only collect information relevant to the monitored environment.
+
+### Database Information
+
+- Database engine.
+- Database version.
+- Service status.
+- Non-sensitive configuration metadata.
+
+### Dependency Information
+
+Support:
+
+- npm.
+- pnpm.
+- yarn.
+- pip.
+- Composer.
+
+Collect:
+
+- Package name.
+- Installed version.
+- Required version.
+- Dependency type.
+- Package manager.
+
+### Docker Information
+
+Collect:
+
+- Docker version.
+- Container names.
+- Container status.
+- Image names.
+- Image tags.
+- Container resource limits.
+- Port metadata.
+- Volume metadata.
+
+### Application Configuration
+
+Collect:
+
+- Application version.
+- Runtime configuration.
+- Service configuration.
+- Environment variable names.
+- Non-sensitive configuration values.
+
+### Secret Protection
+
+Never collect raw values for:
+
+- Database passwords.
+- API keys.
+- JWT secrets.
+- Access tokens.
+- Private keys.
+- Authentication credentials.
+
+Use a configurable sensitive-key detection and redaction mechanism.
+
+### Snapshot Format
+
+Represent configuration snapshots using structured JSON.
+
+Example:
+
+```json
+{
+  "environmentId": "environment-id",
+  "collectedAt": "2026-12-20T10:00:00Z",
+  "system": {
+    "os": "Ubuntu",
+    "version": "22.04",
+    "architecture": "x86_64"
+  },
+  "runtimes": {
+    "node": "20.11.0",
+    "python": "3.12.0"
+  },
+  "database": {
+    "engine": "PostgreSQL",
+    "version": "16"
+  },
+  "dependencies": [
+    {
+      "name": "express",
+      "version": "4.18.2"
+    }
+  ],
+  "containers": [],
+  "services": []
+}
+```
+
+The actual schema should be versioned and validated.
+
+Do not trust incoming collector payloads without validation.
+
+---
+
+## MODULE 5: Collector Management
+
+Implement a dedicated collector management interface.
+
+Features:
+
+- Register collectors.
+- Generate collector credentials.
+- Associate collectors with environments.
+- Revoke credentials.
+- Monitor collector connectivity.
+- View collector status.
+- View last communication.
+- View collection failures.
+- Regenerate credentials.
+
+Collector authentication must be independent of normal user authentication.
+
+Use secure machine-to-machine authentication.
+
+Never expose collector credentials in frontend responses or logs.
+
+---
+
+## MODULE 6: Configuration Snapshot Management
+
+Store historical environment configuration snapshots.
+
+Features:
+
+- Create snapshots.
+- Retrieve snapshots.
+- View snapshot details.
+- Compare snapshots.
+- View snapshot history.
+- Filter snapshots.
+- Identify configuration changes.
+
+Each snapshot should include:
+
+- Snapshot ID.
+- Environment ID.
+- Collection timestamp.
+- Collector ID.
+- Schema version.
+- Configuration data.
+- Collection status.
+
+Avoid unnecessary duplication.
+
+Use PostgreSQL JSONB where appropriate.
+
+---
+
+## MODULE 7: Configuration Baseline Management
+
+Implement approved configuration baselines.
+
+A baseline represents the expected configuration for an environment or project.
+
+Features:
+
+- Create baseline.
+- Edit baseline.
+- Version baselines.
+- Assign baseline.
+- Import baseline.
+- Export baseline.
+- Compare actual configuration against baseline.
+- View baseline history.
+
+Example:
+
+Approved configuration:
+
+```text
+Node.js: 20.x
+PostgreSQL: 16.x
+Redis: Enabled
+Docker: Required
+```
+
+Actual configuration:
+
+```text
+Node.js: 18.x
+PostgreSQL: 16.x
+Redis: Disabled
+Docker: Required
+```
+
+The system should identify the differences.
+
+Allow administrators to define which differences are acceptable.
+
+Do not automatically assume every difference is an error.
+
+---
+
+## MODULE 8: Environment Comparison
+
+Develop an interface for comparing two or more environments.
+
+Example:
+
+Development vs Staging vs Production.
+
+Compare:
+
+- Runtime versions.
+- Database versions.
+- Dependencies.
+- Docker configurations.
+- Service availability.
+- Application settings.
+- Resource configurations.
+
+Display results using a clear comparison table.
+
+Required comparison statuses:
+
+- MATCH.
+- DIFFERENT.
+- MISSING.
+- EXTRA.
+- UNKNOWN.
+
+Example:
+
+| Configuration | Development | Production | Status |
+|---|---|---|---|
+| Node.js | 20 | 18 | Different |
+| PostgreSQL | 16 | 16 | Match |
+| Redis | Enabled | Disabled | Different |
+| Docker | Enabled | Enabled | Match |
+
+Provide filters for:
+
+- Configuration category.
+- Environment.
+- Severity.
+- Difference status.
+
+---
+
+## MODULE 9: Automated Drift Detection
+
+This is the central feature of the project.
+
+Develop a reliable and testable drift detection engine.
+
+The engine must compare:
+
+1. Current snapshot against the previous snapshot.
+2. Current snapshot against the approved baseline.
+3. Selected environments against one another.
+
+Detect:
+
+- Runtime version changes.
+- Missing dependencies.
+- Unexpected dependencies.
+- Dependency version mismatches.
+- Database version differences.
+- Docker image changes.
+- Container configuration differences.
+- Service availability changes.
+- Application configuration changes.
+- Resource configuration differences.
+
+### Severity Classification
+
+**Critical**
+
+Important policy violations or operational conditions that require immediate investigation.
+
+**Warning**
+
+Unexpected or potentially problematic configuration differences.
+
+**Informational**
+
+Changes that are recorded but do not necessarily represent a problem.
+
+Use configurable rules.
+
+Do not classify every version mismatch as critical.
+
+### Drift Lifecycle
+
+Implement statuses:
+
+- Open.
+- Investigating.
+- Resolved.
+- Accepted.
+- Ignored.
+
+Store:
+
+- Drift ID.
+- Environment.
+- Configuration category.
+- Expected value.
+- Actual value.
+- Severity.
+- Detection timestamp.
+- Current status.
+- Assigned user.
+- Investigation notes.
+- Resolution timestamp.
+
+Prevent duplicate alerts for unchanged drift.
+
+---
+
+## MODULE 10: Monitoring and Scheduling
+
+Implement automated monitoring through NestJS.
+
+Features:
+
+- Manual monitoring.
+- Scheduled monitoring.
+- Environment-specific schedules.
+- Configurable frequency.
+- Monitoring history.
+- Scan status.
+- Scan failure tracking.
+
+Suggested schedules:
+
+- Every 5 minutes.
+- Every 15 minutes.
+- Every hour.
+- Daily.
+- Custom.
+
+Monitoring must execute independently of dashboard activity.
+
+Prevent overlapping jobs.
+
+Record failed scans.
+
+Use BullMQ and Redis only when required by the workload or reliability requirements.
+
+---
+
+## MODULE 11: Dashboard and Analytics
+
+Create a professional enterprise-level monitoring dashboard.
+
+### Summary Cards
+
+Display:
+
+- Total projects.
+- Total environments.
+- Healthy environments.
+- Environments with drift.
+- Critical drift.
+- Warning drift.
+- Total configuration snapshots.
+
+### Charts
+
+Implement:
+
+1. Environment health overview.
+2. Drift severity distribution.
+3. Drift detection trends.
+4. Configuration change history.
+5. Monitoring activity.
+6. Environment comparison summary.
+
+### Recent Activities
+
+Display:
+
+- Environment registered.
+- Configuration collected.
+- Drift detected.
+- Baseline modified.
+- Collector disconnected.
+- Monitoring scan failed.
+- Report generated.
+
+All statistics must come from real backend data.
+
+Do not present static mock data as real monitoring results.
+
+---
+
+## MODULE 12: Drift Investigation and Resolution
+
+Provide a dedicated drift management interface.
+
+Features:
+
+- View drift records.
+- Search.
+- Filter.
+- Sort.
+- Assign investigations.
+- Add notes.
+- Change status.
+- Mark as resolved.
+- Accept intentional differences.
+- Review resolution history.
+
+Provide a detailed drift information page.
+
+---
+
+## MODULE 13: Notification Management
+
+Implement notifications for:
+
+- Critical drift.
+- Baseline violations.
+- Collector disconnection.
+- Monitoring failures.
+- Important dependency changes.
+- Environment availability changes.
+
+Support:
+
+- In-app notifications.
+- Email notifications where configured.
+
+Implement notification preferences.
+
+Prevent duplicate notifications for unchanged issues.
+
+---
+
+## MODULE 14: Reports and Audit Logs
+
+Generate reports containing:
+
+- Project information.
+- Environment details.
+- Configuration summaries.
+- Environment comparisons.
+- Detected drift.
+- Severity distribution.
+- Historical changes.
+- Resolution information.
+
+Support:
+
+- PDF.
+- CSV.
+- JSON.
+
+Maintain an audit trail of important system activities.
+
+---
+
+# 7. FRONTEND ARCHITECTURE AND UI/UX
+
+The frontend must be developed using Next.js and TypeScript.
+
+Use:
+
+- Next.js App Router if already established.
+- Tailwind CSS.
+- shadcn/ui.
+- Lucide React.
+- Recharts.
+- Motion.
+- React Hook Form.
+- Zod.
+
+Inspect existing installed UI libraries before adding new ones.
+
+## Design Direction
+
+Build a professional enterprise DevOps monitoring platform.
+
+Avoid generic admin dashboard templates.
+
+Use a consistent visual language across the entire application.
+
+### Main Navigation
+
+**Overview**
+- Dashboard.
+
+**Monitoring**
+- Environments.
+- Collectors.
+- Configuration Snapshots.
+- Environment Comparison.
+- Drift Detection.
+- Monitoring Schedules.
+
+**Configuration**
+- Baselines.
+- Dependencies.
+- Containers.
+- Configuration Policies.
+
+**Management**
+- Drift Investigation.
+- Projects.
+- Reports.
+- Audit History.
+
+**Administration**
+- Users.
+- Roles and Permissions.
+- Notifications.
+- System Settings.
+
+### UI Requirements
+
+- Responsive layouts.
+- Collapsible sidebar.
+- Clear navigation hierarchy.
+- Consistent spacing.
+- Professional typography.
+- Accessible contrast.
+- Reusable components.
+- Responsive data tables.
+- Search and filtering.
+- Pagination.
+- Confirmation dialogs.
+- Toast notifications.
+- Loading skeletons.
+- Empty states.
+- Error states.
+
+### Loading and Caching
+
+Implement appropriate caching and loading behavior.
+
+Use:
+
+- Server Components for suitable read-only server-rendered interfaces.
+- Client Components for interactive functionality.
+- TanStack Query where appropriate.
+- Skeletons during data loading.
+- Optimistic updates only where safe.
+- Query invalidation after relevant mutations.
+- Revalidation for dashboard information.
+
+Never allow stale cached information to misrepresent critical monitoring status.
+
+---
+
+# 8. NESTJS BACKEND ARCHITECTURE
+
+Maintain modular NestJS architecture.
+
+Recommended structure:
+
+```text
+src/
+├── auth/
+├── users/
+├── roles/
+├── permissions/
+├── projects/
+├── environments/
+├── collectors/
+├── configurations/
+├── snapshots/
+├── baselines/
+├── comparisons/
+├── drift-detection/
+├── dependencies/
+├── containers/
+├── monitoring/
+├── notifications/
+├── reports/
+├── audit-logs/
+├── dashboard/
+├── common/
+└── main.ts
+```
+
+Each module should have appropriate:
+
+- Controllers.
+- Services.
+- DTOs.
+- Entities or Prisma models where appropriate.
+- Guards.
+- Tests.
+
+Use Swagger/OpenAPI.
+
+Implement centralized validation and exception handling.
+
+Keep business logic out of controllers.
+
+Use transactions for operations that require atomicity.
+
+---
+
+# 9. DATABASE AND PRISMA REQUIREMENTS
+
+Use PostgreSQL and Prisma.
+
+Inspect the existing schema before modifying it.
+
+Important models may include:
+
+- User.
+- Role.
+- Permission.
+- Project.
+- Environment.
+- Collector.
+- ConfigurationSnapshot.
+- ConfigurationBaseline.
+- Dependency.
+- Container.
+- DriftRecord.
+- DriftInvestigation.
+- MonitoringSchedule.
+- MonitoringScan.
+- Notification.
+- AuditLog.
+- Report.
+
+Use:
+
+- Proper relationships.
+- Foreign keys.
+- Unique constraints.
+- Database indexes.
+- Timestamps.
+- Appropriate deletion policies.
+- JSONB for structured configuration data.
+
+Use Prisma migrations.
+
+Never reset or destroy an existing database to make development easier.
+
+---
+
+# 10. SECURITY REQUIREMENTS
+
+Security must be considered throughout the entire development lifecycle.
+
+Implement:
+
+1. Secure authentication.
+2. Password hashing.
+3. Role-based access control.
+4. Permission validation.
+5. Input validation.
+6. Rate limiting.
+7. Secure HTTP headers.
+8. CORS restrictions.
+9. SQL injection prevention.
+10. XSS prevention.
+11. CSRF protection where applicable.
+12. Secure machine-to-machine authentication.
+13. Collector credential rotation.
+14. Secret redaction.
+15. Audit logging.
+16. Secure Docker integration.
+17. Proper error handling.
+
+### Critical Restrictions
+
+- Never expose passwords.
+- Never transmit raw secrets.
+- Never store plaintext credentials.
+- Never expose Docker sockets publicly.
+- Never permit arbitrary remote command execution.
+- Never expose infrastructure information to unauthorized users.
+- Never allow collectors to access unrelated environments.
+- Never automatically modify production configurations.
+
+The first version must be read-only regarding monitored infrastructure.
+
+It should collect, compare, detect, and report.
+
+---
+
+# 11. TESTING AND QUALITY ASSURANCE
+
+Use Jest for NestJS tests.
+
+Use Pytest for Python.
+
+Use Playwright for end-to-end testing.
+
+### Unit Tests
+
+Test:
+
+- Configuration comparison.
+- Version comparison.
+- Drift classification.
+- Validation.
+- Authentication.
+- Authorization.
+- Severity rules.
+
+### Integration Tests
+
+Test:
+
+- Environment registration.
+- Collector authentication.
+- Snapshot submission.
+- Database operations.
+- Baseline management.
+- Drift detection.
+- Notification generation.
+
+### End-to-End Tests
+
+Demonstrate this complete workflow:
+
+1. Login.
+2. Register a project.
+3. Register Development, Staging, and Production.
+4. Connect collectors.
+5. Collect configuration snapshots.
+6. Create a baseline.
+7. Compare configurations.
+8. Introduce a controlled configuration difference.
+9. Run drift detection.
+10. Display the detected difference.
+11. Generate a notification.
+12. Investigate the issue.
+13. Generate a report.
+
+Do not mark a feature complete simply because its page exists.
+
+Verify actual functionality.
+
+---
+
+# 12. PERFORMANCE AND RELIABILITY
+
+Implement:
+
+- Database indexing.
+- Efficient queries.
+- Pagination.
+- Snapshot retention policies.
+- Appropriate caching.
+- Background monitoring.
+- Error recovery.
+- Scan failure tracking.
+- Duplicate drift prevention.
+- Structured logging.
+
+Avoid loading large historical configuration datasets unnecessarily.
+
+Ensure that failed monitoring operations do not silently disappear.
+
+---
+
+# 13. IMPLEMENTATION ROADMAP
+
+Do not attempt to implement everything simultaneously.
+
+Follow these phases.
+
+### PHASE 1: Existing Project Audit
+
+- Inspect repository.
+- Review existing features.
+- Identify gaps.
+- Review architecture.
+- Review database.
+- Review security.
+- Prepare gap analysis.
+
+### PHASE 2: Architecture and Database
+
+- Finalize architecture.
+- Review Prisma models.
+- Define API contracts.
+- Establish relationships.
+- Review authentication and permissions.
+
+### PHASE 3: Backend Development
+
+- Environment APIs.
+- Project APIs.
+- Collector APIs.
+- Snapshot APIs.
+- Baseline APIs.
+- Comparison APIs.
+- Drift detection APIs.
+
+### PHASE 4: Python Collector
+
+- Environment detection.
+- Dependency collection.
+- Runtime collection.
+- Docker collection.
+- Snapshot generation.
+- Authenticated API communication.
+
+### PHASE 5: Frontend Integration
+
+- Dashboard.
+- Environment management.
+- Collector management.
+- Configuration management.
+- Comparison.
+- Drift management.
+- Reports.
+
+### PHASE 6: Automation
+
+- Scheduled scans.
+- Monitoring history.
+- Notifications.
+- Error handling.
+
+### PHASE 7: Testing and Security
+
+- Unit tests.
+- Integration tests.
+- E2E tests.
+- Security review.
+- Performance review.
+
+### PHASE 8: Documentation and Deployment
+
+- Installation guide.
+- Configuration guide.
+- API documentation.
+- User guide.
+- Testing report.
+- Deployment documentation.
+
+---
+
+# 14. REQUIRED DOCUMENTATION
+
+Maintain these documents:
+
+```text
+docs/
+├── PROJECT_GAP_ANALYSIS.md
+├── REQUIREMENTS_SPECIFICATION.md
+├── SYSTEM_ARCHITECTURE.md
+├── DATABASE_DESIGN.md
+├── API_DOCUMENTATION.md
+├── CONFIGURATION_COLLECTOR.md
+├── DRIFT_DETECTION_LOGIC.md
+├── SECURITY_DOCUMENTATION.md
+├── TESTING_REPORT.md
+├── INSTALLATION_GUIDE.md
+├── USER_GUIDE.md
+└── DEVELOPMENT_PROGRESS.md
+```
+
+Update documentation when relevant implementation decisions change.
+
+---
+
+# 15. DEFINITION OF DONE
+
+The project is complete when:
+
+- The existing application runs successfully.
+- Next.js communicates correctly with NestJS.
+- PostgreSQL integration works.
+- Prisma migrations execute successfully.
+- Authentication and authorization work.
+- Projects can be registered.
+- Environments can be registered.
+- Collectors can authenticate.
+- Configuration collection works.
+- Snapshots are stored.
+- Baselines can be created.
+- Environment comparison works.
+- Drift detection works.
+- Severity classification works.
+- Drift history is maintained.
+- Monitoring schedules execute.
+- Notifications work.
+- Reports can be generated.
+- Dashboard data comes from actual backend operations.
+- Core automated tests pass.
+- No known critical security vulnerabilities remain.
+- Documentation is available.
+
+---
+
+# 16. FINAL EXECUTION INSTRUCTIONS
+
+Follow these instructions strictly.
+
+1. Begin by inspecting the existing project.
+2. Do not modify files before understanding their responsibilities.
+3. Use the available specialized agents and installed skills.
+4. Prepare the project gap analysis.
+5. Present the proposed implementation roadmap.
+6. Preserve existing working features.
+7. Follow the established Next.js and NestJS architecture.
+8. Implement missing functionality incrementally.
+9. Integrate the frontend and backend continuously.
+10. Test every major feature.
+11. Fix discovered issues before proceeding.
+12. Maintain project documentation.
+13. Do not use fake data as real monitoring results.
+14. Do not leave incomplete placeholder functionality.
+15. Do not claim success without verification.
+
+If implementation requires an architectural change, explain the technical reason and assess its effect on existing functionality before proceeding.
+
+## FINAL OBJECTIVE
+
+Transform the existing project into a professional, secure, functional, and demonstrable Container & Environment Drift Monitoring System.
+
+The most important outcome is a reliable monitoring engine that collects actual configuration information, compares environments, detects configuration drift, records changes, and presents meaningful results through a professional Next.js dashboard.
+
+Prioritize functional correctness, security, maintainability, and integration over unnecessary complexity.
