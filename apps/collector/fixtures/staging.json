@@ -1,0 +1,62 @@
+{
+  "id": "95287677-70a7-4af5-9e52-31cbcfddac4b",
+  "environment": "staging",
+  "capturedAt": "2026-03-20T10:05:00.000Z",
+  "sourceLabel": "staging-snapshot",
+  "containers": [
+    {
+      "name": "api",
+      "image": "ghcr.io/acme/driftguard-api",
+      "imageDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111199",
+      "tag": "1.4.2",
+      "status": "running",
+      "ports": ["3000:3000"],
+      "restartPolicy": "always",
+      "cpuLimit": "0.50",
+      "memoryLimit": "1024Mi",
+      "labels": { "app": "driftguard", "tier": "backend" }
+    },
+    {
+      "name": "web",
+      "image": "ghcr.io/acme/driftguard-web",
+      "imageDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222299",
+      "tag": "1.4.2",
+      "status": "running",
+      "ports": ["8080:80"],
+      "restartPolicy": "always",
+      "cpuLimit": "0.25",
+      "memoryLimit": "256Mi",
+      "labels": { "app": "driftguard", "tier": "frontend" }
+    },
+    {
+      "name": "redis",
+      "image": "redis",
+      "tag": "7.4.0",
+      "status": "running",
+      "ports": ["6379:6379"],
+      "restartPolicy": "always",
+      "cpuLimit": "0.25",
+      "memoryLimit": "256Mi",
+      "labels": { "app": "driftguard", "tier": "cache" }
+    }
+  ],
+  "envKeys": [
+    { "key": "APP_KEY", "isSet": true, "valueHash": "9541e8e4510a5e65c3feb280a18113e2e6c0729bc9bd3ca90c873fdde39c0146" },
+    { "key": "DATABASE_URL", "isSet": true, "valueHash": "8fff532cafd13660a66e8f311453f5fe9fce05a163e5d5abb1eb08d20c1694a5" },
+    { "key": "FEATURE_FLAG_X", "isSet": true, "valueHash": "53bbacadcbd26001a255ba1a89a51f00483149cab0cf1ff785a8e34d04c27f10" },
+    { "key": "REDIS_URL", "isSet": true, "valueHash": "77c489a5e39eeb6ed261a79e1d6c38209b87873b80d20a0836764f030002b1e2" },
+    { "key": "SENDGRID_API_KEY", "isSet": true, "valueHash": "1d6cab679dd8979918b77284d16dded1ec3ca5cbb02096a760182fbf92f51da9" }
+  ],
+  "dependencies": [
+    { "ecosystem": "npm", "name": "express", "version": "4.19.2", "isDev": false },
+    { "ecosystem": "npm", "name": "lodash", "version": "4.17.22", "isDev": false },
+    { "ecosystem": "npm", "name": "prisma", "version": "5.20.0", "isDev": true },
+    { "ecosystem": "npm", "name": "react", "version": "18.3.1", "isDev": false }
+  ],
+  "runtime": {
+    "os": "linux",
+    "kernel": "6.8.0",
+    "nodeVersion": "20.11.0",
+    "dockerVersion": "27.1.0"
+  }
+}

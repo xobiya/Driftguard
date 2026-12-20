@@ -1,0 +1,24 @@
+{
+  "name": "driftguard",
+  "private": true,
+  "version": "2.0.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @driftguard/contracts && npm run build -w @driftguard/api && npm run build -w @driftguard/collector && npm run build -w @driftguard/web",
+    "build:contracts": "npm run build -w @driftguard/contracts",
+    "build:api": "npm run build -w @driftguard/api",
+    "build:collector": "npm run build -w @driftguard/collector",
+    "build:web": "npm run build -w @driftguard/web",
+    "test": "npm run test -w @driftguard/contracts && npm run test -w @driftguard/api",
+    "dev:api": "npm run dev -w @driftguard/api",
+    "dev:web": "npm run dev -w @driftguard/web",
+    "seed": "npm run seed -w @driftguard/api",
+    "agent": "npm run start -w @driftguard/collector --"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

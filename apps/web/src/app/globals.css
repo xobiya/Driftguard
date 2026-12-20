@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+html.dark {
+  --bg-canvas: #090b10;
+  --bg-surface: #0f131c;
+  --bg-elevated: #151a26;
+  --bg-subtle: rgba(148, 163, 184, 0.08);
+  --bg-hover: rgba(148, 163, 184, 0.1);
+  --bg-code: #080b11;
+  --border-hairline: rgba(148, 163, 184, 0.16);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  color-scheme: dark;
+}
+
+html.light {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --bg-subtle: #f1f5f9;
+  --bg-hover: #e2e8f0;
+  --bg-code: #f1f5f9;
+  --border-hairline: rgba(15, 23, 42, 0.14);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+html.dark body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.08), transparent),
+    radial-gradient(ellipse 50% 40% at 85% 0%, rgba(56, 189, 248, 0.05), transparent);
+}
+
+@layer utilities {
+  .dg-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-primary);
+    @apply rounded-xl;
+  }
+
+  .dg-elevated {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-primary);
+    @apply rounded-lg;
+  }
+
+  .dg-modal {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-primary);
+  }
+
+  .dg-code {
+    background-color: var(--bg-code);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+  }
+
+  .dg-table-head {
+    background-color: var(--bg-subtle);
+    color: var(--text-muted);
+  }
+
+  .dg-row-hover:hover {
+    background-color: var(--bg-hover);
+  }
+
+  .dg-hairline {
+    border-color: var(--border-hairline);
+  }
+
+  .dg-text {
+    color: var(--text-primary);
+  }
+
+  .dg-text-secondary {
+    color: var(--text-secondary);
+  }
+
+  .dg-text-muted {
+    color: var(--text-muted);
+  }
+
+  .dg-input {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-primary);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

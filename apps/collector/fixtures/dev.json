@@ -1,0 +1,47 @@
+{
+  "id": "81b7c8e7-135d-4347-826f-f3afb97404e6",
+  "environment": "dev",
+  "capturedAt": "2026-03-20T10:10:00.000Z",
+  "sourceLabel": "dev-local",
+  "containers": [
+    {
+      "name": "api",
+      "image": "ghcr.io/acme/driftguard-api",
+      "tag": "1.5.0",
+      "status": "running",
+      "ports": ["3001:3000"],
+      "restartPolicy": "no",
+      "cpuLimit": "0.50",
+      "memoryLimit": "512Mi",
+      "labels": { "app": "driftguard", "tier": "backend", "owner": "local" }
+    },
+    {
+      "name": "web",
+      "image": "ghcr.io/acme/driftguard-web",
+      "tag": "1.4.2",
+      "status": "running",
+      "ports": ["8080:80"],
+      "restartPolicy": "no",
+      "cpuLimit": "0.25",
+      "memoryLimit": "256Mi",
+      "labels": { "app": "driftguard", "tier": "frontend" }
+    }
+  ],
+  "envKeys": [
+    { "key": "APP_KEY", "isSet": true, "valueHash": "53bbacadcbd26001a255ba1a89a51f00483149cab0cf1ff785a8e34d04c27f10" },
+    { "key": "DATABASE_URL", "isSet": true, "valueHash": "5a90089c73c2debac17ccd4e37a0e8a101250b19b4e9afe67c341532f18ef7a5" },
+    { "key": "REDIS_URL", "isSet": true, "valueHash": "f48fa0e92c34be29c2008c13b2896f4a0e2e888c62fbbabd979ccccfa34df8d7" }
+  ],
+  "dependencies": [
+    { "ecosystem": "npm", "name": "express", "version": "4.20.0", "isDev": false },
+    { "ecosystem": "npm", "name": "lodash", "version": "4.17.21", "isDev": false },
+    { "ecosystem": "npm", "name": "prisma", "version": "5.20.0", "isDev": true },
+    { "ecosystem": "npm", "name": "react", "version": "18.3.1", "isDev": false }
+  ],
+  "runtime": {
+    "os": "linux",
+    "kernel": "6.8.0",
+    "nodeVersion": "18.19.0",
+    "dockerVersion": "26.0.0"
+  }
+}

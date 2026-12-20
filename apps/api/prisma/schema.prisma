@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Snapshot {
+  id                String   @id @default(uuid())
+  service           String   @default("default")
+  environment       String
+  capturedAt        DateTime @default(now())
+  sourceLabel       String
+  envKeys           Json     @default("[]")
+  containers        Json     @default("[]")
+  dependencies      Json     @default("[]")
+  runtime           Json
+  integrityManifest Json     @default("{}")
+  ignorePatterns    Json     @default("[]")
+  payload           Json
+  createdAt         DateTime @default(now())
+
+  baselines       Baseline[]
+  baselineReports DriftReport[] @relation("BaselineSnapshot")
+  targetReports   DriftReport[] @relation("TargetSnapshot")
+
+  @@index([service, environment, capturedAt])
+}
+
+model Baseline {
+  id          String   @id @default(uuid())
+  service     String   @default("default")
+  environment String
+  snapshotId  String
+  isActive    Boolean  @default(true)
+  promotedBy  String   @default("system")
+  notes       String?
+  promotedAt  DateTime @default(now())
+
+  snapshot Snapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  @@index([service, environment, isActive])
+}
+
+model DriftReport {
+  id            String   @id @default(uuid())
+  service       String   @default("default")
+  baselineId    String
+  targetId      String
+  baselineEnv   String
+  targetEnv     String
+  comparedAt    DateTime @default(now())
+  criticalCount Int
+  warningCount  Int
+  infoCount     Int
+  totalCount    Int
+  gateDecision  String?
+  gateMessage   String?
+  payload       Json
+
+  baseline Snapshot @relation("BaselineSnapshot", fields: [baselineId], references: [id], onDelete: Cascade)
+  target   Snapshot @relation("TargetSnapshot", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@index([comparedAt])
+  @@index([service, baselineEnv, targetEnv, comparedAt])
+}
+
+model GatePolicy {
+  id                 String   @id @default(uuid())
+  name               String
+  service            String   @default("default")
+  environment        String   @default("prod")
+  maxCriticalAllowed Int      @default(0)
+  maxWarningAllowed  Int      @default(3)
+  blockedCategories  Json     @default("[]")
+  requiredApprovals  Int      @default(0)
+  envIgnorePatterns  Json     @default("[]")
+  fileIgnorePatterns Json     @default("[\".git/**\",\"__pycache__/**\",\"node_modules/**\",\".ipynb_checkpoints/**\"]")
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([service, environment, name])
+  @@index([service, environment, isActive])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actor      String
+  role       String
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}
+
+model ApiKey {
+  id         String    @id @default(uuid())
+  name       String
+  keyHash    String    @unique
+  role       String
+  isActive   Boolean   @default(true)
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+}
