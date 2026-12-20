@@ -1,20 +1,44 @@
 'use client';
 
+import { useMemo, useState } from 'react';
 import { TableSkeleton } from '@/components/Skeletons';
 import { CopyButton } from '@/components/StatusBadge';
 import { useDrift } from '@/context/DriftContext';
 
 export default function AuditPage() {
   const { auditLogs, loading } = useDrift();
+  const [query, setQuery] = useState('');
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return auditLogs;
+    return auditLogs.filter(
+      (log) =>
+        log.action.toLowerCase().includes(q) ||
+        log.actor.toLowerCase().includes(q) ||
+        log.role.toLowerCase().includes(q) ||
+        log.entityType.toLowerCase().includes(q),
+    );
+  }, [auditLogs, query]);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight dg-text">Audit Log</h1>
-        <p className="mt-1 text-xs dg-text-muted">
-          Immutable trail of snapshot ingestions, baseline promotions, gate evaluations, and policy
-          edits.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight dg-text">Audit Log</h1>
+          <p className="mt-1 text-xs dg-text-muted">
+            Immutable trail of snapshot ingestions, baseline promotions, gate evaluations, and
+            policy edits.
+          </p>
+        </div>
+
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Filter by action, actor, or role..."
+          className="dg-input w-full max-w-xs rounded-xl px-3 py-1.5 text-xs focus:border-[#E8431C] focus:outline-none"
+        />
       </div>
 
       {loading ? (
@@ -34,12 +58,12 @@ export default function AuditPage() {
                 </tr>
               </thead>
               <tbody className="divide-y dg-hairline">
-                {auditLogs.map((log) => (
+                {filtered.map((log) => (
                   <tr key={log.id} className="dg-row-hover">
                     <td className="px-5 py-3 font-mono text-xs dg-text-muted tabular-nums">
                       {new Date(log.createdAt).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    <td className="px-4 py-3 font-mono text-xs font-medium text-emerald-600 dark:text-[#10B981]">
                       {log.action}
                     </td>
                     <td className="px-4 py-3 text-xs dg-text">{log.actor}</td>
@@ -52,10 +76,10 @@ export default function AuditPage() {
                     </td>
                   </tr>
                 ))}
-                {auditLogs.length === 0 && (
+                {filtered.length === 0 && (
                   <tr>
                     <td colSpan={6} className="px-5 py-8 text-center text-xs dg-text-muted">
-                      No audit entries recorded yet.
+                      No matching audit entries.
                     </td>
                   </tr>
                 )}

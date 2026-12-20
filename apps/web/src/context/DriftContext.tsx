@@ -79,12 +79,32 @@ export function DriftProvider({ children }: { children: React.ReactNode }) {
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
   const [latestEvaluation, setLatestEvaluation] = useState<GateEvaluationResult | null>(null);
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('driftguard-theme');
+      if (saved === 'light' || saved === 'dark') {
+        setTheme(saved);
+        document.documentElement.setAttribute('data-theme', saved);
+        document.documentElement.classList.remove('dark', 'light');
+        document.documentElement.classList.add(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
       if (typeof document !== 'undefined') {
+        document.documentElement.setAttribute('data-theme', next);
         document.documentElement.classList.remove('dark', 'light');
         document.documentElement.classList.add(next);
+      }
+      try {
+        localStorage.setItem('driftguard-theme', next);
+      } catch {
+        // ignore storage errors
       }
       return next;
     });

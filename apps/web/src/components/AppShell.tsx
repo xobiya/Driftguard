@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { EnvironmentName } from '@driftguard/contracts';
@@ -20,6 +21,8 @@ const FIXTURES: FixtureMode[] = ['LIVE', 'PASS', 'WARN', 'BLOCK'];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   const {
     service,
     setService,
@@ -29,8 +32,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setFixtureMode,
     theme,
     toggleTheme,
-    sidebarCollapsed,
-    setSidebarCollapsed,
     setCommandOpen,
     triggerGateEvaluation,
     evaluating,
@@ -43,145 +44,197 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const activeBaseline = baselines.find((b) => b.isActive) ?? baselines[0];
   const latestReport = reports[0];
 
-  return (
-    <div className="flex min-h-screen">
-      {/* Persistent Left Rail */}
-      <aside
-        className={`flex shrink-0 flex-col border-r dg-hairline transition-all duration-200 ${
-          sidebarCollapsed ? 'w-16' : 'w-64'
-        }`}
-        style={{ backgroundColor: 'var(--bg-surface)' }}
-      >
-        <div className="flex h-14 items-center justify-between border-b dg-hairline px-3.5">
-          <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/15 ring-1 ring-emerald-500/40">
-              <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                DG
+  const SidebarBody = (
+    <div className="flex h-full flex-col justify-between">
+      <div>
+        {/* Brand Header */}
+        <div className="flex h-16 items-center justify-between border-b dg-hairline px-5">
+          <Link
+            href="/"
+            onClick={() => setMobileOpen(false)}
+            className="flex items-center gap-2.5 overflow-hidden"
+          >
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E8431C] text-white shadow-sm">
+              <span className="font-mono text-xs font-bold tracking-tighter">DG</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold tracking-tight dg-text">DriftGuard</span>
+              <span className="rounded-md border dg-hairline px-1.5 py-0.5 font-mono text-[10px] dg-text-muted">
+                v2.0
               </span>
             </div>
-            {!sidebarCollapsed && (
-              <span className="truncate text-sm font-semibold tracking-tight dg-text">
-                DriftGuard
-              </span>
-            )}
           </Link>
           <button
             type="button"
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="rounded p-1 font-mono text-xs dg-text-muted dg-row-hover hover:dg-text"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close navigation"
+            className="rounded-lg border dg-hairline px-2 py-1 text-xs dg-text-muted md:hidden"
           >
-            {sidebarCollapsed ? '»' : '«'}
+            ✕
           </button>
         </div>
 
-        {/* Service & Environment Selector */}
-        {!sidebarCollapsed && (
-          <div className="space-y-2 border-b dg-hairline p-3">
-            <label className="block">
-              <span className="text-[10px] font-semibold uppercase tracking-wider dg-text-muted">
-                Service
-              </span>
-              <select
-                value={service}
-                onChange={(e) => setService(e.target.value)}
-                className="dg-input mt-1 w-full rounded-md px-2.5 py-1.5 font-mono text-xs focus:border-emerald-500 focus:outline-none"
-              >
-                <option value="payments-api">payments-api</option>
-                <option value="worker-queue">worker-queue</option>
-              </select>
-            </label>
-            <label className="block">
-              <span className="text-[10px] font-semibold uppercase tracking-wider dg-text-muted">
-                Target Env
-              </span>
-              <select
-                value={environment}
-                onChange={(e) => setEnvironment(e.target.value as EnvironmentName)}
-                className="dg-input mt-1 w-full rounded-md px-2.5 py-1.5 font-mono text-xs focus:border-emerald-500 focus:outline-none"
-              >
-                <option value="prod">prod</option>
-                <option value="staging">staging</option>
-                <option value="dev">dev</option>
-              </select>
-            </label>
-          </div>
-        )}
+        {/* Service & Target Environment Selectors */}
+        <div className="space-y-2.5 border-b dg-hairline p-4">
+          <label className="block">
+            <span className="text-[10px] font-semibold uppercase tracking-wider dg-text-muted">
+              Service
+            </span>
+            <select
+              value={service}
+              onChange={(e) => setService(e.target.value)}
+              className="dg-input mt-1 w-full rounded-xl px-3 py-2 font-mono text-xs focus:border-[#E8431C] focus:outline-none"
+            >
+              <option value="payments-api">payments-api</option>
+              <option value="worker-queue">worker-queue</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-[10px] font-semibold uppercase tracking-wider dg-text-muted">
+              Target Environment
+            </span>
+            <select
+              value={environment}
+              onChange={(e) => setEnvironment(e.target.value as EnvironmentName)}
+              className="dg-input mt-1 w-full rounded-xl px-3 py-2 font-mono text-xs focus:border-[#E8431C] focus:outline-none"
+            >
+              <option value="prod">prod</option>
+              <option value="staging">staging</option>
+              <option value="dev">dev</option>
+            </select>
+          </label>
+        </div>
 
-        {/* Primary Views */}
-        <nav className="flex-1 space-y-1 p-2.5" aria-label="Primary Navigation">
+        {/* Primary Navigation */}
+        <nav className="space-y-1 p-3" aria-label="Primary Navigation">
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition ${
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium transition ${
                   active
-                    ? 'bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/35 dark:text-emerald-400'
+                    ? 'bg-white text-zinc-950 shadow-sm dark:bg-white dark:text-zinc-950 light:bg-[#F9FAFB] light:text-zinc-950 border dg-hairline'
                     : 'dg-text-muted dg-row-hover hover:dg-text'
                 }`}
-                title={item.label}
               >
-                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border dg-hairline font-mono text-[10px]">
+                <span
+                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-mono text-[10px] ${
+                    active
+                      ? 'bg-zinc-900/10 text-zinc-900'
+                      : 'border dg-hairline dg-text-muted'
+                  }`}
+                >
                   {item.short}
                 </span>
-                {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                <span className="truncate">{item.label}</span>
               </Link>
             );
           })}
         </nav>
+      </div>
 
-        {/* Compact Demo Fixture Switcher */}
-        {!sidebarCollapsed && (
-          <div className="border-t dg-hairline p-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-wider dg-text-muted">
-                Demo Fixture
+      {/* Compact Footer: Demo Fixture Switcher + Theme Toggle */}
+      <div className="space-y-3 border-t dg-hairline p-4">
+        <div>
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-semibold uppercase tracking-wider dg-text-muted">
+              Demo Fixture
+            </span>
+            {fixtureMode !== 'LIVE' && (
+              <span className="font-mono text-[10px] font-semibold text-amber-600 dark:text-[#F5B800]">
+                PREVIEW
               </span>
-              {fixtureMode !== 'LIVE' && (
-                <span className="font-mono text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                  SAFE PREVIEW
-                </span>
-              )}
-            </div>
-            <div className="mt-2 grid grid-cols-4 gap-1">
-              {FIXTURES.map((mode) => {
-                const active = fixtureMode === mode;
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setFixtureMode(mode)}
-                    className={`rounded py-1 font-mono text-[10px] font-semibold transition ${
-                      active
-                        ? 'bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/40 dark:text-emerald-300'
-                        : 'border dg-hairline dg-text-muted dg-row-hover hover:dg-text'
-                    }`}
-                  >
-                    {mode}
-                  </button>
-                );
-              })}
-            </div>
+            )}
           </div>
-        )}
+          <div className="mt-2 grid grid-cols-4 gap-1">
+            {FIXTURES.map((mode) => {
+              const active = fixtureMode === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setFixtureMode(mode)}
+                  className={`rounded-lg py-1.5 font-mono text-[10px] font-semibold transition ${
+                    active
+                      ? 'bg-[#E8431C] text-white shadow-sm'
+                      : 'border dg-hairline dg-text-muted dg-row-hover hover:dg-text'
+                  }`}
+                >
+                  {mode}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label="Toggle color theme"
+          className="flex w-full items-center justify-between rounded-xl border dg-hairline px-3 py-2 text-xs font-medium dg-text transition dg-row-hover"
+        >
+          <span>Theme</span>
+          <span className="font-mono text-[11px] dg-text-muted">
+            {theme === 'dark' ? '☾ Dark (FinPoint)' : '☀ Light (Sypher)'}
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen">
+      {/* Desktop & Tablet Fixed Left Sidebar */}
+      <aside
+        className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r dg-hairline md:block"
+        style={{ backgroundColor: 'var(--bg-surface)' }}
+      >
+        {SidebarBody}
       </aside>
 
-      {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Command Bar */}
+      {/* Mobile Drawer Sidebar */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] md:hidden"
+          onClick={() => setMobileOpen(false)}
+        >
+          <aside
+            className="h-full w-64 border-r dg-hairline"
+            style={{ backgroundColor: 'var(--bg-surface)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {SidebarBody}
+          </aside>
+        </div>
+      )}
+
+      {/* Right Main Area (offset by fixed sidebar on md+) */}
+      <div className="flex min-h-screen flex-col md:pl-64">
+        {/* Top Sticky Header Bar */}
         <header
-          className="sticky top-0 z-30 flex h-14 flex-wrap items-center justify-between gap-3 border-b dg-hairline px-4 sm:px-6"
+          className="sticky top-0 z-30 flex h-16 flex-wrap items-center justify-between gap-3 border-b dg-hairline px-4 sm:px-6 lg:px-8"
           style={{ backgroundColor: 'var(--bg-surface)' }}
         >
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <div className="flex items-center gap-1.5 rounded-md border dg-hairline px-2.5 py-1">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
+              className="rounded-lg border dg-hairline px-2.5 py-1.5 font-mono text-xs dg-text md:hidden"
+            >
+              ☰
+            </button>
+
+            <div className="flex items-center gap-1.5 rounded-full border dg-hairline px-3 py-1">
               <span className="dg-text-muted">Baseline:</span>
               <span className="font-mono font-medium dg-text">
-                {activeBaseline?.snapshot?.sourceLabel ?? 'prod-golden-v2.4.1'}
+                {activeBaseline?.snapshot?.sourceLabel ?? 'payments-api@v2.4.1'}
               </span>
             </div>
+
             <span className="hidden font-mono text-[11px] dg-text-muted tabular-nums md:inline">
               Last sync:{' '}
               {latestReport
@@ -191,6 +244,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   })
                 : '—'}
             </span>
+
             <GateBadge status={latestReport?.gateDecision} />
           </div>
 
@@ -198,26 +252,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
-              className="hidden items-center gap-2 rounded-lg border dg-hairline px-2.5 py-1.5 text-xs dg-text-muted transition dg-row-hover hover:dg-text sm:flex"
+              className="hidden items-center gap-2 rounded-xl border dg-hairline px-3 py-1.5 text-xs dg-text-muted transition dg-row-hover hover:dg-text sm:flex"
             >
-              <span>Quick Search</span>
-              <kbd className="rounded border dg-hairline px-1 font-mono text-[10px]">⌘K</kbd>
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle color theme"
-              className="rounded-lg border dg-hairline px-2.5 py-1.5 font-mono text-xs dg-text-secondary transition dg-row-hover"
-            >
-              {theme === 'dark' ? '☀ Light' : '☾ Dark'}
+              <span>Search</span>
+              <kbd className="rounded border dg-hairline px-1.5 py-0.5 font-mono text-[10px]">
+                ⌘K
+              </kbd>
             </button>
 
             <button
               type="button"
               disabled={evaluating}
               onClick={() => void triggerGateEvaluation()}
-              className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60"
+              className="rounded-xl bg-[#E8431C] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60"
             >
               {evaluating ? 'Evaluating...' : 'Evaluate Gate'}
             </button>
@@ -234,7 +281,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => void refreshAll()}
-              className="rounded border border-amber-600/40 px-2.5 py-1 font-medium hover:bg-amber-500/20"
+              className="rounded-lg border border-amber-600/40 px-2.5 py-1 font-medium hover:bg-amber-500/20"
             >
               Retry
             </button>

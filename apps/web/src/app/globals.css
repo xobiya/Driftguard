@@ -3,31 +3,49 @@
 @tailwind utilities;
 
 :root,
+html[data-theme='dark'],
 html.dark {
-  --bg-canvas: #090b10;
-  --bg-surface: #0f131c;
-  --bg-elevated: #151a26;
-  --bg-subtle: rgba(148, 163, 184, 0.08);
-  --bg-hover: rgba(148, 163, 184, 0.1);
-  --bg-code: #080b11;
-  --border-hairline: rgba(148, 163, 184, 0.16);
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
+  --bg-canvas: #09090b;
+  --bg-surface: #121316;
+  --bg-elevated: #18191e;
+  --bg-subtle: #18191e;
+  --bg-hover: #1e2026;
+  --bg-code: #0d0e10;
+  --border-hairline: #23252a;
+  --text-primary: #f4f4f5;
+  --text-secondary: #d4d4d8;
+  --text-muted: #9ca3af;
+  --hero-bg: #e8431c;
+  --hero-text: #ffffff;
+  --hero-muted: rgba(255, 255, 255, 0.8);
+  --active-pill-bg: #ffffff;
+  --active-pill-text: #09090b;
+  --accent-pass: #10b981;
+  --accent-warn: #f5b800;
+  --accent-block: #e8431c;
   color-scheme: dark;
 }
 
+html[data-theme='light'],
 html.light {
-  --bg-canvas: #f8fafc;
+  --bg-canvas: #eceef2;
   --bg-surface: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --bg-subtle: #f1f5f9;
-  --bg-hover: #e2e8f0;
-  --bg-code: #f1f5f9;
-  --border-hairline: rgba(15, 23, 42, 0.14);
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #475569;
+  --bg-elevated: #f9fafb;
+  --bg-subtle: #f3f4f6;
+  --bg-hover: #f3f4f6;
+  --bg-code: #f9fafb;
+  --border-hairline: #e5e7eb;
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #6b7280;
+  --hero-bg: #ffffff;
+  --hero-text: #111827;
+  --hero-muted: #6b7280;
+  --active-pill-bg: #111827;
+  --active-pill-text: #ffffff;
+  --accent-pass: #16a34a;
+  --accent-warn: #eab308;
+  --accent-block: #dc2626;
   color-scheme: light;
 }
 
@@ -37,25 +55,26 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-html.dark body {
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.08), transparent),
-    radial-gradient(ellipse 50% 40% at 85% 0%, rgba(56, 189, 248, 0.05), transparent);
-}
-
 @layer utilities {
   .dg-panel {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-hairline);
     color: var(--text-primary);
-    @apply rounded-xl;
+    @apply rounded-2xl;
   }
 
   .dg-elevated {
     background-color: var(--bg-elevated);
     border: 1px solid var(--border-hairline);
     color: var(--text-primary);
-    @apply rounded-lg;
+    @apply rounded-xl;
+  }
+
+  .dg-hero-card {
+    background-color: var(--hero-bg);
+    border: 1px solid var(--border-hairline);
+    color: var(--hero-text);
+    @apply rounded-2xl;
   }
 
   .dg-modal {
@@ -99,6 +118,26 @@ html.dark body {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-hairline);
     color: var(--text-primary);
+  }
+
+  .dg-hatched-track {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(156, 163, 175, 0.14),
+      rgba(156, 163, 175, 0.14) 4px,
+      transparent 4px,
+      transparent 8px
+    );
+  }
+
+  html[data-theme='light'] .dg-hatched-track {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(17, 24, 39, 0.06),
+      rgba(17, 24, 39, 0.06) 4px,
+      transparent 4px,
+      transparent 8px
+    );
   }
 
   .tabular-nums {
