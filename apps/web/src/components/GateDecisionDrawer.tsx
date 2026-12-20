@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useDrift } from '@/context/DriftContext';
 import { CopyButton, GateBadge } from './StatusBadge';
 
 export function GateDecisionDrawer() {
   const { gateDrawerOpen, setGateDrawerOpen, latestEvaluation, policies, service, environment } =
     useDrift();
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!gateDrawerOpen) return;
+    closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setGateDrawerOpen(false);
     };
@@ -57,7 +59,7 @@ export function GateDecisionDrawer() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-slate-950/65"
       role="dialog"
       aria-modal="true"
       aria-label="Gate Evaluation Decision"
@@ -81,9 +83,10 @@ export function GateDecisionDrawer() {
             </p>
           </div>
           <button
+            ref={closeRef}
             type="button"
             onClick={() => setGateDrawerOpen(false)}
-            className="rounded-lg border dg-hairline px-2.5 py-1 text-xs dg-text-muted dg-row-hover hover:dg-text"
+            className="focus-ring rounded-lg border dg-hairline px-2.5 py-1 text-xs dg-text-muted dg-row-hover hover:dg-text"
           >
             Esc
           </button>

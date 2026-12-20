@@ -37,7 +37,7 @@ export default function AuditPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter by action, actor, or role..."
-          className="dg-input w-full max-w-xs rounded-xl px-3 py-1.5 text-xs focus:border-[#E8431C] focus:outline-none"
+          className="dg-input focus-ring w-full max-w-xs px-3 py-1.5 text-xs"
         />
       </div>
 
@@ -63,7 +63,7 @@ export default function AuditPage() {
                     <td className="px-5 py-3 font-mono text-xs dg-text-muted tabular-nums">
                       {new Date(log.createdAt).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs font-medium text-emerald-600 dark:text-[#10B981]">
+                    <td className="px-4 py-3 font-mono text-xs font-medium text-emerald-700 dark:text-emerald-300">
                       {log.action}
                     </td>
                     <td className="px-4 py-3 text-xs dg-text">{log.actor}</td>

@@ -37,18 +37,28 @@ export class ApiKeyGuard implements CanActivate {
 
   private getEnvKeys(): Array<{ keyHash: string; name: string; role: Role }> {
     const raw = process.env.DRIFTGUARD_API_KEYS ?? '';
-    if (!raw.trim()) return [];
     const results: Array<{ keyHash: string; name: string; role: Role }> = [];
-    for (const entry of raw.split(',')) {
-      const trimmed = entry.trim();
-      if (!trimmed) continue;
-      const [key, roleRaw] = trimmed.split(':');
-      if (!key) continue;
-      const role = (['ADMIN', 'CI_AGENT', 'VIEWER'].includes(roleRaw ?? '')
-        ? roleRaw
-        : 'VIEWER') as Role;
-      results.push({ keyHash: hashKey(key), name: `env:${role.toLowerCase()}`, role });
+
+    if (raw.trim()) {
+      for (const entry of raw.split(',')) {
+        const trimmed = entry.trim();
+        if (!trimmed) continue;
+        const [key, roleRaw] = trimmed.split(':');
+        if (!key) continue;
+        const role = (['ADMIN', 'CI_AGENT', 'VIEWER'].includes(roleRaw ?? '')
+          ? roleRaw
+          : 'VIEWER') as Role;
+        results.push({ keyHash: hashKey(key), name: `env:${role.toLowerCase()}`, role });
+      }
     }
+
+    // Server-only dashboard credential. It is injected by the Next.js BFF and must
+    // never be shipped in the browser bundle or collector configuration.
+    const dashboardKey = process.env.DRIFTGUARD_DASHBOARD_API_KEY;
+    if (dashboardKey?.trim()) {
+      results.push({ keyHash: hashKey(dashboardKey), name: 'dashboard-server', role: 'ADMIN' });
+    }
+
     return results;
   }
 
@@ -78,10 +88,14 @@ export class ApiKeyGuard implements CanActivate {
         ? req.headers.authorization.slice(7).trim()
         : undefined);
 
-    const authRequired = process.env.DRIFTGUARD_AUTH_REQUIRED === 'true';
+    // Secure by default. The unauthenticated local-development fallback is only
+    // available when explicitly enabled outside production.
+    const localDevBypass =
+      process.env.DRIFTGUARD_AUTH_REQUIRED === 'false' &&
+      process.env.NODE_ENV !== 'production';
 
     if (!rawHeader) {
-      if (!authRequired) {
+      if (localDevBypass) {
         req.principal = { name: 'local-dev', role: 'ADMIN' };
         return true;
       }

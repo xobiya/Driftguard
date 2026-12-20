@@ -70,8 +70,10 @@ export const SEEDED_BASELINE: EnvironmentSnapshot = {
   ignorePatterns: ['.git/**', '__pycache__/**', 'node_modules/**'],
 };
 
+const SEEDED_TIMESTAMP = '2026-12-20T08:31:12.000Z';
+
 export function buildSeededSimulation(scenario: DemoScenario): DemoSimulationResponse {
-  const now = new Date().toISOString();
+  const now = SEEDED_TIMESTAMP;
   if (scenario === 'PASS') {
     const report: DriftReportPayload = {
       baselineId: SEEDED_BASELINE.id,
@@ -336,7 +338,9 @@ export function buildSeededReports(): ReportRecord[] {
       targetId: block.target.id,
       baselineEnv: 'prod',
       targetEnv: 'dev',
-      comparedAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
+      comparedAt: '2026-12-20T08:31:12.000Z',
+      commit: 'e05c991',
+      imageTag: '3.0.0-hotfix',
       criticalCount: block.report.summary.CRITICAL,
       warningCount: block.report.summary.WARNING,
       infoCount: block.report.summary.INFO,
@@ -352,7 +356,9 @@ export function buildSeededReports(): ReportRecord[] {
       targetId: warn.target.id,
       baselineEnv: 'prod',
       targetEnv: 'staging',
-      comparedAt: new Date(Date.now() - 18 * 3600 * 1000).toISOString(),
+      comparedAt: '2026-12-19T14:31:12.000Z',
+      commit: 'c77a4f9',
+      imageTag: '2.5.0-rc.1',
       criticalCount: warn.report.summary.CRITICAL,
       warningCount: warn.report.summary.WARNING,
       infoCount: warn.report.summary.INFO,
@@ -368,7 +374,9 @@ export function buildSeededReports(): ReportRecord[] {
       targetId: pass.target.id,
       baselineEnv: 'prod',
       targetEnv: 'staging',
-      comparedAt: new Date(Date.now() - 42 * 3600 * 1000).toISOString(),
+      comparedAt: '2026-12-18T14:31:12.000Z',
+      commit: 'a91f0c2',
+      imageTag: '2.4.1-alpine',
       criticalCount: pass.report.summary.CRITICAL,
       warningCount: pass.report.summary.WARNING,
       infoCount: pass.report.summary.INFO,

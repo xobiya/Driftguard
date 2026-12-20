@@ -66,7 +66,7 @@ export function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-24 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/65 pt-24"
       role="dialog"
       aria-modal="true"
       aria-label="Quick Command Palette"

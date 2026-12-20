@@ -7,9 +7,16 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
 
+  const allowedOrigins = (process.env.CORS_ORIGIN ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  // The dashboard uses a same-origin server-side proxy, so browser CORS is not
+  // required by default. Explicit origins are only enabled when configured.
   app.enableCors({
-    origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : true,
-    credentials: true,
+    origin: allowedOrigins.length > 0 ? allowedOrigins : false,
+    credentials: allowedOrigins.length > 0,
   });
 
   const port = Number.parseInt(process.env.PORT ?? '4000', 10);

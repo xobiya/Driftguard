@@ -6,6 +6,7 @@ import {
   EnvironmentSnapshot,
   GatePolicySchema,
 } from '@driftguard/contracts';
+import { TableSkeleton } from '@/components/Skeletons';
 import { GateBadge } from '@/components/StatusBadge';
 import { useDrift } from '@/context/DriftContext';
 import { api, GatePolicyRecord } from '@/lib/api';
@@ -23,9 +24,11 @@ export default function BaselinesPage() {
     snapshots,
     baselines,
     policies,
+    loading,
     fixtureMode,
     refreshAll,
     setBaselinesOptimistic,
+    setPoliciesOptimistic,
   } = useDrift();
 
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -72,6 +75,25 @@ export default function BaselinesPage() {
     };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const onDocumentClick = (e: MouseEvent) => {
+      const anchor = (e.target as HTMLElement | null)?.closest(
+        'a[href^="/"]',
+      ) as HTMLAnchorElement | null;
+      if (!anchor || anchor.href === window.location.href) return;
+      const leave = window.confirm('You have unsaved policy changes. Leave without saving?');
+      if (leave) {
+        setDirty(false);
+      } else {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    document.addEventListener('click', onDocumentClick, true);
+    return () => document.removeEventListener('click', onDocumentClick, true);
   }, [dirty]);
 
   const handleConfirmPromote = async () => {
@@ -156,15 +178,44 @@ export default function BaselinesPage() {
       return;
     }
 
+    const previousPolicies = policies;
+    setPoliciesOptimistic((prev) =>
+      prev.map((p) =>
+        p.id === activePolicyId
+          ? { ...p, ...parsed.data, updatedAt: new Date().toISOString() }
+          : p,
+      ),
+    );
+
     try {
       await api.updatePolicy(activePolicyId, parsed.data);
       setStatusMsg(`Policy '${parsed.data.name}' saved and persisted.`);
       setDirty(false);
       await refreshAll();
     } catch (err) {
+      setPoliciesOptimistic(previousPolicies);
       setErrorMsg(err instanceof Error ? err.message : String(err));
     }
   };
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight dg-text">
+            Baselines & Gate Policies
+          </h1>
+          <p className="mt-1 text-xs dg-text-muted">
+            Managing golden environment baselines and gatekeeper tolerances…
+          </p>
+        </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <TableSkeleton rows={6} />
+          <TableSkeleton rows={6} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -176,9 +227,16 @@ export default function BaselinesPage() {
           </p>
         </div>
         {dirty && (
-          <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-xs text-amber-700 dark:text-amber-300">
-            Unsaved policy changes
-          </span>
+          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-xs text-amber-700 dark:text-amber-300">
+            <span>Unsaved policy changes</span>
+            <button
+              type="button"
+              onClick={() => policies[0] && loadPolicyIntoForm(policies[0])}
+              className="focus-ring underline underline-offset-2"
+            >
+              Discard
+            </button>
+          </div>
         )}
       </div>
 
@@ -188,8 +246,18 @@ export default function BaselinesPage() {
         </div>
       )}
       {errorMsg && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-800 dark:text-rose-300">
-          {errorMsg}
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-800 dark:text-rose-300">
+          <span>{errorMsg}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setErrorMsg(null);
+              void refreshAll();
+            }}
+            className="focus-ring shrink-0 rounded-lg border border-rose-500/40 px-2.5 py-1 font-medium"
+          >
+            Retry
+          </button>
         </div>
       )}
 
@@ -367,7 +435,7 @@ export default function BaselinesPage() {
       {/* Promote Confirmation Modal */}
       {confirmSnapshot && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Confirm Golden Baseline Promotion"

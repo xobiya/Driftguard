@@ -18,7 +18,6 @@ import {
   buildSeededReports,
   buildSeededSimulation,
   SEEDED_AUDIT_LOGS,
-  SEEDED_BASELINE,
   SEEDED_BASELINE_RECORD,
   SEEDED_POLICY_RECORD,
 } from '@/lib/fixtures';
@@ -137,12 +136,16 @@ export function DriftProvider({ children }: { children: React.ReactNode }) {
             gateDecision: sim.evaluation.decision,
             gateMessage: sim.evaluation.message,
             payload: sim.report,
+            commit: sim.target.id.slice(0, 7),
+            imageTag: sim.target.sourceLabel,
           },
           ...buildSeededReports(),
         ]);
         setLatestEvaluation(sim.evaluation);
-      } catch {
-        // Fallback to deterministic local fixture if API is offline
+      } catch (err) {
+        // Demo mode may fall back to a local simulation because it is explicitly
+        // labelled as demo data and is never presented as live monitoring.
+        setApiError(err instanceof Error ? err.message : 'Demo API unavailable; using local simulation');
         const sim = buildSeededSimulation(fixtureMode);
         setSnapshots([sim.baseline, sim.target]);
         setBaselines([SEEDED_BASELINE_RECORD]);

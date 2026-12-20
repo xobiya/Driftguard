@@ -5,54 +5,70 @@
 :root,
 html[data-theme='dark'],
 html.dark {
-  --bg-canvas: #09090b;
-  --bg-surface: #121316;
-  --bg-elevated: #18191e;
-  --bg-subtle: #18191e;
-  --bg-hover: #1e2026;
-  --bg-code: #0d0e10;
-  --border-hairline: #23252a;
-  --text-primary: #f4f4f5;
-  --text-secondary: #d4d4d8;
-  --text-muted: #9ca3af;
-  --hero-bg: #e8431c;
-  --hero-text: #ffffff;
-  --hero-muted: rgba(255, 255, 255, 0.8);
-  --active-pill-bg: #ffffff;
-  --active-pill-text: #09090b;
-  --accent-pass: #10b981;
-  --accent-warn: #f5b800;
-  --accent-block: #e8431c;
+  --bg-canvas: #090c11;
+  --bg-surface: #0f141c;
+  --bg-elevated: #151c26;
+  --bg-subtle: #131a23;
+  --bg-hover: #1b2531;
+  --bg-code: #0a0e14;
+  --border-hairline: #202a38;
+  --text-primary: #e8edf5;
+  --text-secondary: #c5d0de;
+  --text-muted: #8f9fb2;
+  --accent-pass: #34d399;
+  --accent-warn: #fbbf24;
+  --accent-block: #fb7185;
+  --accent-info: #60a5fa;
+  --hero-bg: #111927;
+  --hero-text: #e8edf5;
+  --hero-muted: #8f9fb2;
+  --active-pill-bg: #e8edf5;
+  --active-pill-text: #0f141c;
+  --ambient-a: rgba(52, 211, 153, 0.09);
+  --ambient-b: rgba(96, 165, 250, 0.07);
   color-scheme: dark;
 }
 
 html[data-theme='light'],
 html.light {
-  --bg-canvas: #eceef2;
+  --bg-canvas: #f4f7fb;
   --bg-surface: #ffffff;
-  --bg-elevated: #f9fafb;
-  --bg-subtle: #f3f4f6;
-  --bg-hover: #f3f4f6;
-  --bg-code: #f9fafb;
-  --border-hairline: #e5e7eb;
-  --text-primary: #111827;
-  --text-secondary: #374151;
-  --text-muted: #6b7280;
+  --bg-elevated: #f8fafc;
+  --bg-subtle: #f1f5f9;
+  --bg-hover: #e7eef6;
+  --bg-code: #f8fafc;
+  --border-hairline: #d9e2ec;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #526071;
+  --accent-pass: #047857;
+  --accent-warn: #b45309;
+  --accent-block: #be123c;
+  --accent-info: #1d4ed8;
   --hero-bg: #ffffff;
-  --hero-text: #111827;
-  --hero-muted: #6b7280;
-  --active-pill-bg: #111827;
+  --hero-text: #0f172a;
+  --hero-muted: #526071;
+  --active-pill-bg: #0f172a;
   --active-pill-text: #ffffff;
-  --accent-pass: #16a34a;
-  --accent-warn: #eab308;
-  --accent-block: #dc2626;
+  --ambient-a: rgba(4, 120, 87, 0.07);
+  --ambient-b: rgba(29, 78, 216, 0.05);
   color-scheme: light;
+}
+
+html,
+body {
+  min-height: 100%;
 }
 
 body {
   background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(900px 480px at 12% -8%, var(--ambient-a), transparent 62%),
+    radial-gradient(760px 420px at 88% -12%, var(--ambient-b), transparent 60%);
+  background-attachment: fixed;
   color: var(--text-primary);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
 }
 
 @layer utilities {
@@ -60,33 +76,37 @@ body {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-hairline);
     color: var(--text-primary);
-    @apply rounded-2xl;
+    @apply rounded-xl;
+    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.02) inset, 0 12px 32px -22px rgb(0 0 0 / 0.5);
   }
 
   .dg-elevated {
     background-color: var(--bg-elevated);
     border: 1px solid var(--border-hairline);
     color: var(--text-primary);
-    @apply rounded-xl;
+    @apply rounded-lg;
   }
 
   .dg-hero-card {
     background-color: var(--hero-bg);
     border: 1px solid var(--border-hairline);
     color: var(--hero-text);
-    @apply rounded-2xl;
+    @apply rounded-xl;
+    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 18px 48px -30px rgb(0 0 0 / 0.6);
   }
 
   .dg-modal {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-hairline);
     color: var(--text-primary);
+    @apply rounded-xl;
   }
 
   .dg-code {
     background-color: var(--bg-code);
     border: 1px solid var(--border-hairline);
     color: var(--text-secondary);
+    @apply rounded-lg;
   }
 
   .dg-table-head {
@@ -118,13 +138,14 @@ body {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-hairline);
     color: var(--text-primary);
+    @apply rounded-lg;
   }
 
   .dg-hatched-track {
     background-image: repeating-linear-gradient(
       -45deg,
-      rgba(156, 163, 175, 0.14),
-      rgba(156, 163, 175, 0.14) 4px,
+      rgba(156, 163, 175, 0.12),
+      rgba(156, 163, 175, 0.12) 4px,
       transparent 4px,
       transparent 8px
     );
@@ -133,14 +154,53 @@ body {
   html[data-theme='light'] .dg-hatched-track {
     background-image: repeating-linear-gradient(
       -45deg,
-      rgba(17, 24, 39, 0.06),
-      rgba(17, 24, 39, 0.06) 4px,
+      rgba(15, 23, 42, 0.06),
+      rgba(15, 23, 42, 0.06) 4px,
       transparent 4px,
       transparent 8px
     );
   }
 
-  .tabular-nums {
+  .tabular-nums,
+  .num {
     font-variant-numeric: tabular-nums;
   }
+
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 focus-visible:ring-offset-2;
+    --tw-ring-offset-color: var(--bg-canvas);
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-md;
+    background-color: var(--bg-hover);
+  }
+
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.08), transparent);
+    animation: dg-shimmer 1.6s infinite;
+  }
+
+  html[data-theme='light'] .skeleton::after {
+    background: linear-gradient(90deg, transparent, rgb(15 23 42 / 0.06), transparent);
+  }
+}
+
+@keyframes dg-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+::selection {
+  background: rgba(52, 211, 153, 0.25);
+}
+
+* {
+  scrollbar-color: var(--border-hairline) transparent;
+  scrollbar-width: thin;
 }

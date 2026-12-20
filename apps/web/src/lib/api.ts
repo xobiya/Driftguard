@@ -6,8 +6,9 @@ import type {
   GatePolicyInput,
 } from '@driftguard/contracts';
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') ?? 'http://localhost:4000/api';
+// Browser requests stay same-origin. The Next.js route handler under /api
+// injects the server-only dashboard credential before calling NestJS.
+const API_BASE = '/api';
 
 export interface BaselineRecord {
   id: string;
@@ -36,6 +37,8 @@ export interface ReportRecord {
   gateDecision: 'PASS' | 'WARN' | 'BLOCK' | null;
   gateMessage: string | null;
   payload: DriftReportPayload;
+  commit?: string;
+  imageTag?: string;
 }
 
 export interface GatePolicyRecord extends GatePolicyInput {

@@ -5,7 +5,6 @@ import {
   DriftItem,
   InspectorGroup,
   parseTagVersion,
-  Severity,
   toInspectorGroup,
 } from '@driftguard/contracts';
 import { CopyButton, SeverityBadge } from './StatusBadge';
@@ -17,7 +16,15 @@ const GROUPS: Array<'ALL' | InspectorGroup> = [
   'config',
   'integrity',
 ];
-const SEVERITIES: Array<'ALL' | Severity> = ['ALL', 'CRITICAL', 'WARNING', 'INFO'];
+type SeverityTier = 'critical' | 'high' | 'medium' | 'low';
+const TIERS: Array<'ALL' | SeverityTier> = ['ALL', 'critical', 'high', 'medium', 'low'];
+
+function itemTier(item: DriftItem): SeverityTier {
+  if (item.severity === 'CRITICAL') return 'critical';
+  if (item.severity === 'WARNING') return 'high';
+  // INFO findings are split into medium/low so the four requested tiers are actionable.
+  return /optional|env|debug|otel|log|metadata/i.test(item.path) ? 'low' : 'medium';
+}
 
 function formatValue(value: unknown): string {
   if (value === null || value === undefined) return '—';
@@ -48,18 +55,18 @@ export function DriftDiffViewer({
   items: DriftItem[];
   envIgnorePatterns?: string[];
 }) {
-  const [severityFilter, setSeverityFilter] = useState<'ALL' | Severity>('ALL');
+  const [tierFilter, setTierFilter] = useState<'ALL' | SeverityTier>('ALL');
   const [groupFilter, setGroupFilter] = useState<'ALL' | InspectorGroup>('ALL');
   const [viewMode, setViewMode] = useState<'split' | 'unified'>('split');
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     return items.filter((item) => {
-      if (severityFilter !== 'ALL' && item.severity !== severityFilter) return false;
+      if (tierFilter !== 'ALL' && itemTier(item) !== tierFilter) return false;
       if (groupFilter !== 'ALL' && toInspectorGroup(item.category) !== groupFilter) return false;
       return true;
     });
-  }, [items, severityFilter, groupFilter]);
+  }, [items, tierFilter, groupFilter]);
 
   return (
     <div className="space-y-4">
@@ -102,21 +109,35 @@ export function DriftDiffViewer({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-lg border dg-hairline p-0.5">
-            {SEVERITIES.map((sev) => (
-              <button
-                key={sev}
-                type="button"
-                onClick={() => setSeverityFilter(sev)}
-                className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-medium transition ${
-                  severityFilter === sev
-                    ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white'
-                    : 'dg-text-muted hover:dg-text'
-                }`}
-              >
-                {sev}
-              </button>
-            ))}
+          <div
+            className="flex items-center gap-1 rounded-lg border dg-hairline p-0.5"
+            aria-label="Severity tier filters"
+          >
+            {TIERS.map((tier) => {
+              const count =
+                tier === 'ALL' ? items.length : items.filter((i) => itemTier(i) === tier).length;
+              return (
+                <button
+                  key={tier}
+                  type="button"
+                  title={
+                    tier === 'low'
+                      ? 'Low: informational env, log, or metadata drift'
+                      : tier === 'medium'
+                        ? 'Medium: other informational drift'
+                        : undefined
+                  }
+                  onClick={() => setTierFilter(tier)}
+                  className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-medium capitalize transition tabular-nums ${
+                    tierFilter === tier
+                      ? 'bg-slate-900 text-white dark:bg-slate-800 dark:text-white'
+                      : 'dg-text-muted hover:dg-text'
+                  }`}
+                >
+                  {tier} <span className="opacity-60">{count}</span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex items-center gap-1 rounded-lg border dg-hairline p-0.5">
@@ -183,8 +204,20 @@ export function DriftDiffViewer({
                   return (
                     <Fragment key={rowKey}>
                       <tr
+                        tabIndex={0}
+                        role="button"
+                        aria-expanded={isExpanded}
+                        aria-label={`${item.path}, ${item.severity}. Press Enter to ${
+                          isExpanded ? 'collapse' : 'expand'
+                        } details.`}
                         onClick={() => setExpandedRow(isExpanded ? null : rowKey)}
-                        className="cursor-pointer transition dg-row-hover"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setExpandedRow(isExpanded ? null : rowKey);
+                          }
+                        }}
+                        className="focus-ring cursor-pointer transition dg-row-hover"
                       >
                         <td className="px-4 py-3">
                           <SeverityBadge severity={item.severity} />

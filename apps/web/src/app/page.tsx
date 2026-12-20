@@ -19,15 +19,13 @@ export default function OverviewPage() {
   );
 
   const integrityCount = latestReport?.payload?.summary?.byCategory?.integrity ?? 0;
+  const previewNow = Date.parse('2026-12-20T08:45:00.000Z');
   const baselineAgeHours = activeBaseline
     ? Math.max(
         1,
-        Math.round((Date.now() - new Date(activeBaseline.promotedAt).getTime()) / 3600000),
+        Math.round((previewNow - new Date(activeBaseline.promotedAt).getTime()) / 3600000),
       )
     : null;
-
-  const passCount = reports.filter((r) => r.gateDecision !== 'BLOCK').length;
-  const passRate = reports.length > 0 ? Math.round((passCount / reports.length) * 100) : 100;
 
   // Stability score (0-100) for Health Strip & Semi-Circular Gauge
   const latestCrit = latestReport?.criticalCount ?? 0;
@@ -48,29 +46,29 @@ export default function OverviewPage() {
       label: 'Integrity',
       count: byCategory.integrity,
       pct: Math.round((byCategory.integrity / catTotal) * 100),
-      colorDark: '#E8431C',
-      colorLight: '#DC2626',
+      colorDark: '#FB7185',
+      colorLight: '#BE123C',
     },
     {
       label: 'Dependencies',
       count: byCategory.dependency,
       pct: Math.round((byCategory.dependency / catTotal) * 100),
-      colorDark: '#F5B800',
-      colorLight: '#EAB308',
+      colorDark: '#FBBF24',
+      colorLight: '#B45309',
     },
     {
       label: 'Config',
       count: byCategory.config,
       pct: Math.round((byCategory.config / catTotal) * 100),
-      colorDark: '#FFFFFF',
-      colorLight: '#111827',
+      colorDark: '#94A3B8',
+      colorLight: '#334155',
     },
     {
       label: 'Runtime & Container',
       count: byCategory.runtime + byCategory.container,
       pct: Math.round(((byCategory.runtime + byCategory.container) / catTotal) * 100),
-      colorDark: '#10B981',
-      colorLight: '#16A34A',
+      colorDark: '#34D399',
+      colorLight: '#047857',
     },
   ];
 
@@ -103,15 +101,15 @@ export default function OverviewPage() {
   const gaugeColor =
     stabilityScore >= 80
       ? theme === 'dark'
-        ? '#10B981'
-        : '#16A34A'
+        ? '#34D399'
+        : '#047857'
       : stabilityScore >= 55
         ? theme === 'dark'
-          ? '#F5B800'
-          : '#EAB308'
+          ? '#FBBF24'
+          : '#B45309'
         : theme === 'dark'
-          ? '#E8431C'
-          : '#DC2626';
+          ? '#FB7185'
+          : '#BE123C';
 
   return (
     <div className="space-y-6">
@@ -123,7 +121,7 @@ export default function OverviewPage() {
               {service} Performance
             </h1>
             {fixtureMode !== 'LIVE' && (
-              <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-600 dark:text-[#F5B800]">
+              <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-300">
                 DEMO: {fixtureMode}
               </span>
             )}
@@ -134,7 +132,7 @@ export default function OverviewPage() {
           </p>
         </div>
 
-        {/* FinPoint / Sypher Segmented Health Score Pill */}
+        {/* Segmented health score pill */}
         <div className="dg-panel flex items-center gap-3 px-4 py-2">
           <div className="flex items-center gap-0.5" aria-label={`Health score ${stabilityScore}`}>
             {Array.from({ length: 14 }).map((_, i) => (
@@ -145,8 +143,8 @@ export default function OverviewPage() {
                   backgroundColor:
                     i < filledSegments
                       ? i >= 10
-                        ? '#10B981'
-                        : '#F5B800'
+                        ? '#34D399'
+                        : '#FBBF24'
                       : 'rgba(148,163,184,0.2)',
                 }}
               />
@@ -165,10 +163,7 @@ export default function OverviewPage() {
           {/* Left 2x2 Bento KPI Grid */}
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5">
             <div className="dg-panel flex flex-col justify-between p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium dg-text-muted">Critical / High Drift</span>
-                <GateBadge status={latestReport?.gateDecision} />
-              </div>
+              <span className="text-xs font-medium dg-text-muted">Critical / High Drift</span>
               <div className="mt-3">
                 <p className="font-mono text-3xl font-bold dg-text tabular-nums">
                   {latestReport?.criticalCount ?? 0}
@@ -185,8 +180,8 @@ export default function OverviewPage() {
                 <p
                   className={`font-mono text-3xl font-bold tabular-nums ${
                     integrityCount > 0
-                      ? 'text-rose-600 dark:text-[#E8431C]'
-                      : 'text-emerald-600 dark:text-[#10B981]'
+                      ? 'text-rose-700 dark:text-rose-300'
+                      : 'text-emerald-700 dark:text-emerald-300'
                   }`}
                 >
                   {integrityCount}
@@ -210,13 +205,16 @@ export default function OverviewPage() {
             </div>
 
             <div className="dg-panel flex flex-col justify-between p-5">
-              <span className="text-xs font-medium dg-text-muted">Policy Pass Rate</span>
+              <span className="text-xs font-medium dg-text-muted">Gate Verdict</span>
               <div className="mt-3">
-                <p className="font-mono text-3xl font-bold text-emerald-600 dark:text-[#10B981] tabular-nums">
-                  {passRate}%
-                </p>
-                <p className="mt-1 font-mono text-xs dg-text-muted tabular-nums">
-                  {passCount}/{reports.length || 1} evaluations passed
+                <div className="flex items-center gap-2">
+                  <GateBadge status={latestReport?.gateDecision} />
+                  <span className="font-mono text-xs dg-text-muted tabular-nums">
+                    {latestReport ? `${latestReport.totalCount} findings` : 'no runs'}
+                  </span>
+                </div>
+                <p className="mt-2 truncate text-xs dg-text-muted" title={latestReport?.gateMessage ?? ''}>
+                  {latestReport?.gateMessage ?? 'Awaiting first gate evaluation.'}
                 </p>
               </div>
             </div>
@@ -259,8 +257,8 @@ export default function OverviewPage() {
                 <svg viewBox="0 0 600 165" className="h-44 w-full overflow-visible">
                   <defs>
                     <linearGradient id="dgHeroArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#F5B800" stopOpacity="0.45" />
-                      <stop offset="100%" stopColor="#F5B800" stopOpacity="0.03" />
+                      <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.32" />
+                      <stop offset="100%" stopColor="#60A5FA" stopOpacity="0.02" />
                     </linearGradient>
                   </defs>
 
@@ -288,7 +286,7 @@ export default function OverviewPage() {
                         <path
                           d={linePath}
                           fill="none"
-                          stroke="#F5B800"
+                          stroke="#60A5FA"
                           strokeWidth="2.5"
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -354,22 +352,21 @@ export default function OverviewPage() {
                   ))}
                 </svg>
 
-                {/* Dark Floating Tooltip Card (FinPoint style) */}
                 {hoveredIdx !== null && chartPoints[hoveredIdx] && (
-                  <div className="pointer-events-none absolute right-2 top-0 rounded-xl border border-zinc-700 bg-[#121316] px-3.5 py-2.5 text-xs text-zinc-100 shadow-xl tabular-nums">
-                    <div className="font-mono text-[11px] text-zinc-400">
+                  <div className="dg-modal pointer-events-none absolute right-2 top-0 px-3.5 py-2.5 text-xs shadow-panel tabular-nums">
+                    <div className="font-mono text-[11px] dg-text-muted">
                       {chartPoints[hoveredIdx].report.baselineEnv} →{' '}
                       {chartPoints[hoveredIdx].report.targetEnv}
                     </div>
-                    <div className="mt-1 font-mono font-semibold">
-                      <span className="text-[#E8431C]">
+                    <div className="mt-1 font-mono font-semibold dg-text">
+                      <span className="text-rose-600 dark:text-rose-300">
                         {chartPoints[hoveredIdx].report.criticalCount}C
                       </span>{' '}
                       ·{' '}
-                      <span className="text-[#F5B800]">
+                      <span className="text-amber-700 dark:text-amber-300">
                         {chartPoints[hoveredIdx].report.warningCount}W
                       </span>{' '}
-                      · <span>{chartPoints[hoveredIdx].report.infoCount}I</span>
+                      · <span className="dg-text-secondary">{chartPoints[hoveredIdx].report.infoCount}I</span>
                     </div>
                   </div>
                 )}
@@ -482,6 +479,7 @@ export default function OverviewPage() {
                   <th className="px-5 py-2.5">Gate</th>
                   <th className="px-4 py-2.5">Service</th>
                   <th className="px-4 py-2.5">Comparison</th>
+                  <th className="px-4 py-2.5">Tag / Commit</th>
                   <th className="px-4 py-2.5">Drift Counts</th>
                   <th className="px-4 py-2.5">Timestamp</th>
                   <th className="px-5 py-2.5 text-right">Inspector</th>
@@ -498,8 +496,14 @@ export default function OverviewPage() {
                       {r.baselineEnv} → {r.targetEnv}
                     </td>
                     <td className="px-4 py-3 font-mono text-xs tabular-nums">
-                      <span className="text-rose-600 dark:text-[#E8431C]">{r.criticalCount}C</span>{' '}
-                      <span className="text-amber-600 dark:text-[#F5B800]">{r.warningCount}W</span>{' '}
+                      <div className="flex flex-col gap-0.5">
+                        <span className="dg-text">{r.imageTag ?? r.targetId.slice(0, 7)}</span>
+                        <span className="dg-text-muted">@{r.commit ?? 'live'}</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs tabular-nums">
+                      <span className="text-rose-600 dark:text-rose-300">{r.criticalCount}C</span>{' '}
+                      <span className="text-amber-700 dark:text-amber-300">{r.warningCount}W</span>{' '}
                       <span className="dg-text-muted">{r.infoCount}I</span>
                     </td>
                     <td className="px-4 py-3 font-mono text-xs dg-text-muted tabular-nums">
