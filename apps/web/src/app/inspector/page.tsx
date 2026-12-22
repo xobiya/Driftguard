@@ -1,10 +1,16 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { ArrowUpRight, GitCompare } from 'lucide-react';
 import { DriftDiffViewer } from '@/components/DriftDiffViewer';
-import { TableSkeleton } from '@/components/Skeletons';
-import { CopyButton, GateBadge } from '@/components/StatusBadge';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { SelectFilter } from '@/components/ui/FilterToolbar';
+import { GateBadge } from '@/components/ui/StatusPrimitives';
+import { EmptyState, TableSkeleton } from '@/components/ui/StateViews';
+import { CopyButton } from '@/components/StatusBadge';
+import { formatDateTime } from '@/lib/format';
 import { useDrift } from '@/context/DriftContext';
 
 function InspectorContent() {
@@ -26,68 +32,88 @@ function InspectorContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight dg-text">Drift Inspector</h1>
-          <p className="mt-1 text-xs dg-text-muted">
-            Golden baseline vs. target snapshot diff across runtime, dependencies, config keys, and
-            SHA-256 file integrity.
-          </p>
-        </div>
-
-        {reports.length > 0 && (
-          <select
-            value={activeReport?.id ?? ''}
-            onChange={(e) => setSelectedId(e.target.value)}
-            className="dg-input rounded-lg px-3 py-1.5 font-mono text-xs focus:border-emerald-500 focus:outline-none"
-          >
-            {reports.map((r) => (
-              <option key={r.id} value={r.id}>
-                [{r.gateDecision ?? 'PENDING'}] {r.service}: {r.baselineEnv} → {r.targetEnv} (
-                {r.totalCount} items)
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
+      <PageHeader
+        title="Drift Inspector"
+        subtitle="Golden baseline vs. target snapshot diff across runtime, containers, dependencies, configuration keys, and SHA-256 file integrity."
+        actions={
+          reports.length > 0 ? (
+            <SelectFilter
+              value={activeReport?.id ?? ''}
+              onChange={setSelectedId}
+              ariaLabel="Select drift report"
+              className="max-w-[340px] font-mono"
+              options={reports.map((r) => ({
+                value: r.id,
+                label: `[${r.gateDecision ?? 'PENDING'}] ${r.service}: ${r.baselineEnv} → ${r.targetEnv} (${r.totalCount})`,
+              }))}
+            />
+          ) : undefined
+        }
+      />
 
       {loading ? (
         <TableSkeleton rows={5} />
       ) : !activeReport ? (
-        <div className="dg-panel py-12 text-center text-sm dg-text-muted">
-          No drift reports available yet.
-        </div>
+        <EmptyState
+          title="No drift reports available"
+          description="Evaluate a gate or run a demo simulation to generate a comparison report."
+          action={
+            <Link
+              href="/demo"
+              className="focus-ring inline-flex h-8 items-center rounded-md bg-brand-primary px-3 text-xs font-medium text-white"
+            >
+              Run demo simulation
+            </Link>
+          }
+        />
       ) : (
         <>
           <div className="dg-panel flex flex-wrap items-center justify-between gap-4 p-4">
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2.5">
                 <GateBadge status={activeReport.gateDecision} />
-                <span className="font-mono text-xs dg-text-muted">{activeReport.id}</span>
+                <span className="font-mono text-xs text-secondary">
+                  {activeReport.service} · {activeReport.baselineEnv} → {activeReport.targetEnv}
+                </span>
                 <CopyButton value={activeReport.id} label="Copy ID" />
               </div>
-              <p className="text-xs dg-text-secondary">
-                {activeReport.gateMessage ?? 'Evaluated against golden baseline.'}
+              <p className="text-xs text-muted">
+                {activeReport.gateMessage ?? 'Evaluated against golden baseline.'} · Compared{' '}
+                {formatDateTime(activeReport.comparedAt)}
               </p>
             </div>
 
             <div className="flex items-center gap-4 font-mono text-xs tabular-nums">
               <span>
-                <span className="dg-text-muted">CRIT </span>
-                <span className="font-semibold text-rose-600 dark:text-rose-400">
+                <span className="text-muted">CRIT </span>
+                <span className="font-semibold text-[var(--status-critical-text)]">
                   {activeReport.criticalCount}
                 </span>
               </span>
               <span>
-                <span className="dg-text-muted">WARN </span>
-                <span className="font-semibold text-amber-600 dark:text-amber-300">
+                <span className="text-muted">WARN </span>
+                <span className="font-semibold text-[var(--status-warning-text)]">
                   {activeReport.warningCount}
                 </span>
               </span>
               <span>
-                <span className="dg-text-muted">INFO </span>
-                <span className="font-semibold dg-text-secondary">{activeReport.infoCount}</span>
+                <span className="text-muted">INFO </span>
+                <span className="font-semibold text-[var(--status-info-text)]">
+                  {activeReport.infoCount}
+                </span>
               </span>
+              <Link
+                href="/compare"
+                className="focus-ring inline-flex items-center gap-1 rounded text-[var(--brand-accent)] hover:underline"
+              >
+                Matrix <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/reports"
+                className="focus-ring inline-flex items-center gap-1 rounded text-[var(--brand-accent)] hover:underline"
+              >
+                Reports <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
             </div>
           </div>
 

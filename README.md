@@ -97,6 +97,59 @@ node apps/collector/dist/cli.js \
   --evaluate
 ```
 
+## Step-by-step: Scan a Local Repo and Use the UI
+
+Use this when you want to test any GitHub/local project with DriftGuard.
+
+> Note: The collector scans a **local folder** (filesystem). It does not crawl a live website URL.  
+> If the repo is on GitHub, clone it first, then point `--dir` to the cloned folder.
+
+### PowerShell (Windows)
+
+```powershell
+# 1) Open PowerShell and go to DriftGuard
+cd C:\Users\dell\Documents\driftguard
+
+# 2) Install/build collector (one-time)
+npm install
+npm run build:collector
+
+# 3) Clone the target repo you want to scan
+git clone https://github.com/xobiya/GebetaQR.git C:\Users\dell\Documents\GebetaQR
+
+# 4) Scan the local repo folder and create a snapshot JSON
+node C:\Users\dell\Documents\driftguard\apps\collector\dist\cli.js --service gebetaqr --env staging --label baseline-1 --dir "C:\Users\dell\Documents\GebetaQR" --out "C:\Users\dell\Documents\GebetaQR\driftguard-snapshot.json"
+
+# 5) Start DriftGuard services (if not already running)
+docker compose up --build
+```
+
+```powershell
+# 6) (New terminal) Seed default keys/policies (optional but useful for local testing)
+cd C:\Users\dell\Documents\driftguard
+npm run seed
+```
+
+### Continue in the UI (no CLI for ingest/evaluate)
+
+1. Open the dashboard: `http://localhost:5173`
+2. Go to **Baselines & Gate Policies** (`/baselines`)
+3. In **Ingest Snapshot (UI)**, paste the contents of `driftguard-snapshot.json` and click **Ingest Snapshot**
+4. In the snapshots list, click **Promote** on that snapshot (makes it the golden baseline)
+5. Make a change in the target repo (or scan again later) and generate a new snapshot:
+   ```powershell
+   node C:\Users\dell\Documents\driftguard\apps\collector\dist\cli.js --service gebetaqr --env staging --label after-change-1 --dir "C:\Users\dell\Documents\GebetaQR" --out "C:\Users\dell\Documents\GebetaQR\driftguard-snapshot-2.json"
+   ```
+6. Ingest the new snapshot JSON in the UI
+7. In **Evaluate Gate (UI)**, select the new snapshot and click **Evaluate Gate**
+8. Open **Drift Inspector** (`/inspector`) to see the drift report and gate result
+
+### Optional: CLI one-shot ingest + evaluate
+
+```powershell
+node C:\Users\dell\Documents\driftguard\apps\collector\dist\cli.js --service gebetaqr --env staging --label after-change-2 --dir "C:\Users\dell\Documents\GebetaQR" --api-url http://localhost:4000 --api-key dg_ci_dev_key --evaluate
+```
+
 ## Sample `curl` CI Gate Workflow
 
 ```bash

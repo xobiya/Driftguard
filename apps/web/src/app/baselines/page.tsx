@@ -6,8 +6,10 @@ import {
   EnvironmentSnapshot,
   GatePolicySchema,
 } from '@driftguard/contracts';
-import { TableSkeleton } from '@/components/Skeletons';
-import { GateBadge } from '@/components/StatusBadge';
+import { TableSkeleton, ErrorState } from '@/components/ui/StateViews';
+import { StatusBadge } from '@/components/ui/StatusPrimitives';
+import { ConfirmationDialog } from '@/components/ui/ConfirmationDialog';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { useDrift } from '@/context/DriftContext';
 import { api, GatePolicyRecord } from '@/lib/api';
 
@@ -37,6 +39,12 @@ export default function BaselinesPage() {
   const [confirmSnapshot, setConfirmSnapshot] = useState<EnvironmentSnapshot | null>(null);
   const [promoteNotes, setPromoteNotes] = useState('');
   const [promoting, setPromoting] = useState(false);
+
+  const [snapshotJson, setSnapshotJson] = useState('');
+  const [ingesting, setIngesting] = useState(false);
+  const [evaluateTargetId, setEvaluateTargetId] = useState('');
+  const [evaluateApprovals, setEvaluateApprovals] = useState(0);
+  const [evaluating, setEvaluating] = useState(false);
 
   const [activePolicyId, setActivePolicyId] = useState('');
   const [maxCritical, setMaxCritical] = useState(0);
@@ -198,17 +206,61 @@ export default function BaselinesPage() {
     }
   };
 
+  const handleIngestSnapshot = async () => {
+    setStatusMsg(null);
+    setErrorMsg(null);
+    if (!snapshotJson.trim()) {
+      setErrorMsg('Paste a snapshot JSON first.');
+      return;
+    }
+    setIngesting(true);
+    try {
+      const parsed = JSON.parse(snapshotJson);
+      const created = await api.ingestSnapshot(parsed);
+      setStatusMsg(`Snapshot ingested: ${created.sourceLabel} (${created.id}).`);
+      setSnapshotJson('');
+      await refreshAll();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setIngesting(false);
+    }
+  };
+
+  const handleEvaluateGate = async () => {
+    setStatusMsg(null);
+    setErrorMsg(null);
+    if (!evaluateTargetId) {
+      setErrorMsg('Select a target snapshot to evaluate.');
+      return;
+    }
+    const target = snapshots.find((s) => s.id === evaluateTargetId);
+    setEvaluating(true);
+    try {
+      const res = await api.evaluateGate({
+        targetId: evaluateTargetId,
+        service: target?.service,
+        environment: target?.environment,
+        approvalsCount: Number(evaluateApprovals),
+      });
+      setStatusMsg(
+        `Gate evaluated: ${res.evaluation.decision} — ${res.evaluation.message} (report ${res.report.id}).`,
+      );
+      await refreshAll();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setEvaluating(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight dg-text">
-            Baselines & Gate Policies
-          </h1>
-          <p className="mt-1 text-xs dg-text-muted">
-            Managing golden environment baselines and gatekeeper tolerances…
-          </p>
-        </div>
+        <PageHeader
+          title="Baselines & Gate Policies"
+          subtitle="Managing golden environment baselines and gatekeeper tolerances…"
+        />
         <div className="grid gap-6 lg:grid-cols-2">
           <TableSkeleton rows={6} />
           <TableSkeleton rows={6} />
@@ -219,58 +271,53 @@ export default function BaselinesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight dg-text">Baselines & Gate Policies</h1>
-          <p className="mt-1 text-xs dg-text-muted">
-            Manage golden environment baselines and Zod-validated CI gatekeeper tolerances.
-          </p>
-        </div>
-        {dirty && (
-          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-xs text-amber-700 dark:text-amber-300">
-            <span>Unsaved policy changes</span>
-            <button
-              type="button"
-              onClick={() => policies[0] && loadPolicyIntoForm(policies[0])}
-              className="focus-ring underline underline-offset-2"
-            >
-              Discard
-            </button>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        title="Baselines & Gate Policies"
+        subtitle="Manage golden environment baselines and Zod-validated CI gatekeeper tolerances."
+        badge={
+          dirty ? (
+            <span className="inline-flex items-center gap-2 rounded-md border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] px-2.5 py-1 font-mono text-xs text-[var(--status-warning-text)]">
+              Unsaved changes
+              <button
+                type="button"
+                onClick={() => policies[0] && loadPolicyIntoForm(policies[0])}
+                className="focus-ring underline underline-offset-2"
+              >
+                Discard
+              </button>
+            </span>
+          ) : undefined
+        }
+      />
 
       {statusMsg && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-800 dark:text-emerald-300">
+        <div
+          role="status"
+          className="rounded-md border border-[var(--status-healthy-border)] bg-[var(--status-healthy-bg)] px-4 py-3 text-xs text-[var(--status-healthy-text)]"
+        >
           {statusMsg}
         </div>
       )}
       {errorMsg && (
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-800 dark:text-rose-300">
-          <span>{errorMsg}</span>
-          <button
-            type="button"
-            onClick={() => {
-              setErrorMsg(null);
-              void refreshAll();
-            }}
-            className="focus-ring shrink-0 rounded-lg border border-rose-500/40 px-2.5 py-1 font-medium"
-          >
-            Retry
-          </button>
-        </div>
+        <ErrorState
+          message={errorMsg}
+          onRetry={() => {
+            setErrorMsg(null);
+            void refreshAll();
+          }}
+        />
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Gatekeeper Policy Editor */}
         <form onSubmit={handleSavePolicy} className="dg-panel space-y-4 p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold dg-text">Gatekeeper Policy Editor</h2>
-            <span className="font-mono text-[11px] dg-text-muted">Zod Validated</span>
+            <h2 className="text-sm font-semibold text-ink">Gatekeeper Policy Editor</h2>
+            <span className="font-mono text-[11px] text-muted">Zod Validated</span>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            <label className="block text-xs dg-text-muted">
+            <label className="block text-xs text-muted">
               Max Critical
               <input
                 type="number"
@@ -279,16 +326,16 @@ export default function BaselinesPage() {
                   setMaxCritical(Number(e.target.value));
                   setDirty(true);
                 }}
-                className="dg-input mt-1 w-full rounded-lg px-3 py-1.5 font-mono text-sm tabular-nums focus:border-emerald-500 focus:outline-none"
+                className="dg-input mt-1 w-full rounded-lg px-3 py-1.5 font-mono text-sm tabular-nums"
               />
               {zodFieldErrors.maxCriticalAllowed && (
-                <span className="mt-1 block text-[11px] text-rose-600 dark:text-rose-400">
+                <span className="mt-1 block text-[11px] text-[var(--status-critical-text)]">
                   {zodFieldErrors.maxCriticalAllowed}
                 </span>
               )}
             </label>
 
-            <label className="block text-xs dg-text-muted">
+            <label className="block text-xs text-muted">
               Max Warning
               <input
                 type="number"
@@ -297,16 +344,16 @@ export default function BaselinesPage() {
                   setMaxWarning(Number(e.target.value));
                   setDirty(true);
                 }}
-                className="dg-input mt-1 w-full rounded-lg px-3 py-1.5 font-mono text-sm tabular-nums focus:border-emerald-500 focus:outline-none"
+                className="dg-input mt-1 w-full rounded-lg px-3 py-1.5 font-mono text-sm tabular-nums"
               />
               {zodFieldErrors.maxWarningAllowed && (
-                <span className="mt-1 block text-[11px] text-rose-600 dark:text-rose-400">
+                <span className="mt-1 block text-[11px] text-[var(--status-critical-text)]">
                   {zodFieldErrors.maxWarningAllowed}
                 </span>
               )}
             </label>
 
-            <label className="block text-xs dg-text-muted">
+            <label className="block text-xs text-muted">
               Approvals
               <input
                 type="number"
@@ -315,10 +362,10 @@ export default function BaselinesPage() {
                   setRequiredApprovals(Number(e.target.value));
                   setDirty(true);
                 }}
-                className="dg-input mt-1 w-full rounded-lg px-3 py-1.5 font-mono text-sm tabular-nums focus:border-emerald-500 focus:outline-none"
+                className="dg-input mt-1 w-full rounded-lg px-3 py-1.5 font-mono text-sm tabular-nums"
               />
               {zodFieldErrors.requiredApprovals && (
-                <span className="mt-1 block text-[11px] text-rose-600 dark:text-rose-400">
+                <span className="mt-1 block text-[11px] text-[var(--status-critical-text)]">
                   {zodFieldErrors.requiredApprovals}
                 </span>
               )}
@@ -326,7 +373,7 @@ export default function BaselinesPage() {
           </div>
 
           <div>
-            <span className="text-xs dg-text-muted">Blocked Categories (auto-BLOCK)</span>
+            <span className="text-xs text-muted">Blocked Categories (auto-BLOCK)</span>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {ALL_CATEGORIES.map((cat) => {
                 const active = blockedCategories.includes(cat);
@@ -342,8 +389,8 @@ export default function BaselinesPage() {
                     }}
                     className={`rounded-md px-2.5 py-1 font-mono text-xs transition ${
                       active
-                        ? 'bg-rose-500/15 text-rose-700 ring-1 ring-rose-500/40 dark:text-rose-400'
-                        : 'border dg-hairline dg-text-muted dg-row-hover hover:dg-text'
+                        ? 'bg-[var(--status-critical-bg)] text-[var(--status-critical-text)] border border-[var(--status-critical-border)]'
+                        : 'border border-hairline text-muted hover:bg-hover hover:text-ink'
                     }`}
                   >
                     {cat}
@@ -353,7 +400,7 @@ export default function BaselinesPage() {
             </div>
           </div>
 
-          <label className="block text-xs dg-text-muted">
+          <label className="block text-xs text-muted">
             Env Key Ignore Globs
             <input
               type="text"
@@ -362,11 +409,11 @@ export default function BaselinesPage() {
                 setEnvIgnoreText(e.target.value);
                 setDirty(true);
               }}
-              className="dg-input mt-1 w-full rounded-lg px-3 py-1.5 font-mono text-xs focus:border-emerald-500 focus:outline-none"
+              className="dg-input mt-1 w-full rounded-lg px-3 py-1.5 font-mono text-xs"
             />
           </label>
 
-          <label className="block text-xs dg-text-muted">
+          <label className="block text-xs text-muted">
             File Integrity Ignore Globs
             <input
               type="text"
@@ -375,14 +422,14 @@ export default function BaselinesPage() {
                 setFileIgnoreText(e.target.value);
                 setDirty(true);
               }}
-              className="dg-input mt-1 w-full rounded-lg px-3 py-1.5 font-mono text-xs focus:border-emerald-500 focus:outline-none"
+              className="dg-input mt-1 w-full rounded-lg px-3 py-1.5 font-mono text-xs"
             />
           </label>
 
           <button
             type="submit"
             disabled={!activePolicyId}
-            className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+            className="w-full rounded-lg bg-brand-primary px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--brand-primary-hover)] disabled:opacity-50"
           >
             Save Policy
           </button>
@@ -391,8 +438,8 @@ export default function BaselinesPage() {
         {/* Baseline Cards */}
         <div className="dg-panel space-y-4 p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold dg-text">Snapshots & Golden Baselines</h2>
-            <span className="font-mono text-[11px] dg-text-muted tabular-nums">
+            <h2 className="text-sm font-semibold text-ink">Snapshots & Golden Baselines</h2>
+            <span className="font-mono text-[11px] text-muted tabular-nums">
               {snapshots.length} snapshot(s)
             </span>
           </div>
@@ -403,16 +450,16 @@ export default function BaselinesPage() {
               return (
                 <div
                   key={snap.id}
-                  className="flex items-center justify-between rounded-lg border dg-hairline p-3"
+                  className="flex items-center justify-between rounded-lg border border-hairline p-3"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="truncate font-mono text-xs font-semibold dg-text">
+                      <span className="truncate font-mono text-xs font-semibold text-ink">
                         {snap.sourceLabel}
                       </span>
-                      {isGolden && <GateBadge status="PASS" />}
+                      {isGolden && <StatusBadge tone="info" label="GOLDEN" compact />}
                     </div>
-                    <p className="mt-1 font-mono text-[11px] dg-text-muted tabular-nums">
+                    <p className="mt-1 font-mono text-[11px] text-muted tabular-nums">
                       {snap.service}/{snap.environment} · {snap.dependencies.length} deps ·{' '}
                       {Object.keys(snap.integrityManifest ?? {}).length} files
                     </p>
@@ -421,7 +468,7 @@ export default function BaselinesPage() {
                     type="button"
                     disabled={isGolden}
                     onClick={() => setConfirmSnapshot(snap)}
-                    className="ml-3 shrink-0 rounded-lg border dg-hairline px-3 py-1.5 text-xs font-medium dg-text transition hover:border-emerald-500/50 hover:text-emerald-600 dark:hover:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="ml-3 shrink-0 rounded-lg border border-hairline px-3 py-1.5 text-xs font-medium text-ink transition hover:border-[var(--status-info-border)] hover:text-[var(--brand-accent)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {isGolden ? 'Golden' : 'Promote'}
                   </button>
@@ -432,74 +479,129 @@ export default function BaselinesPage() {
         </div>
       </div>
 
-      {/* Promote Confirmation Modal */}
-      {confirmSnapshot && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Confirm Golden Baseline Promotion"
-        >
-          <div className="dg-modal w-full max-w-md rounded-xl p-6 shadow-2xl">
-            <h3 className="text-base font-semibold dg-text">Promote to Golden Baseline?</h3>
-            <p className="mt-2 text-xs dg-text-muted">
-              All future CI gate evaluations for{' '}
-              <span className="font-mono dg-text">
-                {confirmSnapshot.service}/{confirmSnapshot.environment}
-              </span>{' '}
-              will compare against this snapshot.
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="dg-panel space-y-4 p-5">
+          <div>
+            <h2 className="text-sm font-semibold text-ink">Ingest Snapshot (UI)</h2>
+            <p className="mt-1 text-xs text-muted">
+              Paste a snapshot JSON (from collector output) to add it without CLI.
             </p>
+          </div>
+          <textarea
+            value={snapshotJson}
+            onChange={(e) => setSnapshotJson(e.target.value)}
+            placeholder='Paste snapshot JSON here...'
+            className="dg-input min-h-48 w-full rounded-lg px-3 py-2 font-mono text-xs"
+          />
+          <button
+            type="button"
+            disabled={ingesting}
+            onClick={() => void handleIngestSnapshot()}
+            className="w-full rounded-lg bg-brand-primary px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--brand-primary-hover)] disabled:opacity-50"
+          >
+            {ingesting ? 'Ingesting...' : 'Ingest Snapshot'}
+          </button>
+        </div>
 
-            <div className="dg-elevated mt-4 space-y-1.5 p-3 font-mono text-xs">
-              <div className="flex justify-between">
-                <span className="dg-text-muted">Source Label:</span>
-                <span className="dg-text">{confirmSnapshot.sourceLabel}</span>
+        <div className="dg-panel space-y-4 p-5">
+          <div>
+            <h2 className="text-sm font-semibold text-ink">Evaluate Gate (UI)</h2>
+            <p className="mt-1 text-xs text-muted">
+              Pick a target snapshot and evaluate it against the active baseline.
+            </p>
+          </div>
+
+          <label className="block text-xs text-muted">
+            Target Snapshot
+            <select
+              value={evaluateTargetId}
+              onChange={(e) => setEvaluateTargetId(e.target.value)}
+              className="dg-input mt-1 w-full rounded-lg px-3 py-2 font-mono text-xs"
+            >
+              <option value="">Select snapshot...</option>
+              {snapshots.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.service}/{s.environment} — {s.sourceLabel}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block text-xs text-muted">
+            Approvals Count
+            <input
+              type="number"
+              min={0}
+              value={evaluateApprovals}
+              onChange={(e) => setEvaluateApprovals(Number(e.target.value))}
+              className="dg-input mt-1 w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </label>
+
+          <button
+            type="button"
+            disabled={evaluating}
+            onClick={() => void handleEvaluateGate()}
+            className="w-full rounded-lg border border-[var(--status-info-border)] bg-[var(--brand-soft)] px-4 py-2 text-xs font-semibold text-[var(--brand-accent)] transition hover:bg-[var(--brand-soft)] hover:brightness-110 disabled:opacity-50"
+          >
+            {evaluating ? 'Evaluating...' : 'Evaluate Gate'}
+          </button>
+
+          <p className="text-[11px] text-muted">
+            Tip: ingest a snapshot, promote it as baseline, ingest a changed snapshot, then evaluate.
+          </p>
+        </div>
+      </div>
+
+      <ConfirmationDialog
+        open={!!confirmSnapshot}
+        title="Promote to Golden Baseline?"
+        description={
+          confirmSnapshot
+            ? `All future CI gate evaluations for ${confirmSnapshot.service}/${confirmSnapshot.environment} will compare against this snapshot.`
+            : undefined
+        }
+        confirmLabel="Confirm Promotion"
+        loading={promoting}
+        onConfirm={() => void handleConfirmPromote()}
+        onClose={() => setConfirmSnapshot(null)}
+      >
+        {confirmSnapshot && (
+          <>
+            <div className="dg-elevated space-y-1.5 p-3 font-mono text-xs">
+              <div className="flex justify-between gap-3">
+                <span className="text-muted">Source Label:</span>
+                <span className="truncate text-ink">{confirmSnapshot.sourceLabel}</span>
               </div>
               <div className="flex justify-between">
-                <span className="dg-text-muted">Containers:</span>
-                <span>{confirmSnapshot.containers.length}</span>
+                <span className="text-muted">Containers:</span>
+                <span className="text-ink">{confirmSnapshot.containers.length}</span>
               </div>
               <div className="flex justify-between">
-                <span className="dg-text-muted">Env Keys (hashed):</span>
-                <span>{confirmSnapshot.envKeys.length}</span>
+                <span className="text-muted">Env Keys (hashed):</span>
+                <span className="text-ink">{confirmSnapshot.envKeys.length}</span>
               </div>
               <div className="flex justify-between">
-                <span className="dg-text-muted">Integrity Files:</span>
-                <span>{Object.keys(confirmSnapshot.integrityManifest ?? {}).length}</span>
+                <span className="text-muted">Integrity Files:</span>
+                <span className="text-ink">
+                  {Object.keys(confirmSnapshot.integrityManifest ?? {}).length}
+                </span>
               </div>
             </div>
 
-            <label className="mt-4 block text-xs dg-text-muted">
+            <label className="mt-4 block text-xs text-muted">
               Promotion Notes
               <input
                 type="text"
                 value={promoteNotes}
                 onChange={(e) => setPromoteNotes(e.target.value)}
                 placeholder="e.g., Verified release v2.5.0"
-                className="dg-input mt-1 w-full rounded-lg px-3 py-1.5 text-xs focus:border-emerald-500 focus:outline-none"
+                className="dg-input mt-1 w-full rounded-md px-3 py-1.5 text-xs"
               />
             </label>
-
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmSnapshot(null)}
-                className="rounded-lg border dg-hairline px-3.5 py-1.5 text-xs dg-text-secondary dg-row-hover"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={promoting}
-                onClick={() => void handleConfirmPromote()}
-                className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
-              >
-                {promoting ? 'Promoting...' : 'Confirm Promotion'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </ConfirmationDialog>
     </div>
   );
 }

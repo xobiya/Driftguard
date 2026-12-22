@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type {
   DemoScenario,
   EnvironmentName,
@@ -18,20 +18,24 @@ import {
   buildSeededReports,
   buildSeededSimulation,
   SEEDED_AUDIT_LOGS,
+  SEEDED_BASELINE,
   SEEDED_BASELINE_RECORD,
   SEEDED_POLICY_RECORD,
 } from '@/lib/fixtures';
 
 export type FixtureMode = 'LIVE' | DemoScenario;
 export type ThemeMode = 'dark' | 'light';
+export type DataMode = 'live' | 'demo' | 'fallback';
 
 interface DriftContextValue {
   service: string;
   setService: (s: string) => void;
+  services: string[];
   environment: EnvironmentName;
   setEnvironment: (e: EnvironmentName) => void;
   fixtureMode: FixtureMode;
   setFixtureMode: (m: FixtureMode) => void;
+  dataMode: DataMode;
   theme: ThemeMode;
   toggleTheme: () => void;
   sidebarCollapsed: boolean;
@@ -44,6 +48,8 @@ interface DriftContextValue {
   triggerGateEvaluation: () => Promise<void>;
   evaluating: boolean;
   loading: boolean;
+  refreshing: boolean;
+  lastUpdated: string | null;
   apiError: string | null;
   snapshots: EnvironmentSnapshot[];
   baselines: BaselineRecord[];
@@ -62,12 +68,15 @@ export function DriftProvider({ children }: { children: React.ReactNode }) {
   const [service, setService] = useState('payments-api');
   const [environment, setEnvironment] = useState<EnvironmentName>('prod');
   const [fixtureMode, setFixtureMode] = useState<FixtureMode>('LIVE');
+  const [dataMode, setDataMode] = useState<DataMode>('live');
   const [theme, setTheme] = useState<ThemeMode>('dark');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [gateDrawerOpen, setGateDrawerOpen] = useState(false);
   const [evaluating, setEvaluating] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
 
@@ -78,6 +87,14 @@ export function DriftProvider({ children }: { children: React.ReactNode }) {
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
   const [latestEvaluation, setLatestEvaluation] = useState<GateEvaluationResult | null>(null);
 
+  const services = useMemo(() => {
+    const set = new Set<string>([service]);
+    for (const s of snapshots) set.add(s.service);
+    for (const r of reports) set.add(r.service);
+    for (const b of baselines) set.add(b.service);
+    return Array.from(set).sort();
+  }, [baselines, reports, service, snapshots]);
+
   useEffect(() => {
     try {
       const saved = localStorage.getItem('driftguard-theme');
@@ -87,6 +104,9 @@ export function DriftProvider({ children }: { children: React.ReactNode }) {
         document.documentElement.classList.remove('dark', 'light');
         document.documentElement.classList.add(saved);
       }
+
+      const savedSidebar = localStorage.getItem('driftguard-sidebar-collapsed');
+      if (savedSidebar === 'true') setSidebarCollapsed(true);
     } catch {
       // ignore storage errors
     }
@@ -109,11 +129,22 @@ export function DriftProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const setSidebarCollapsedPersisted = useCallback((collapsed: boolean) => {
+    setSidebarCollapsed(collapsed);
+    try {
+      localStorage.setItem('driftguard-sidebar-collapsed', String(collapsed));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   const refreshAll = useCallback(async () => {
     setLoading(true);
+    setRefreshing(true);
     setApiError(null);
 
     if (fixtureMode !== 'LIVE') {
+      setDataMode('demo');
       try {
         const sim = await api.runDemo(fixtureMode);
         setSnapshots([sim.baseline, sim.target]);
@@ -143,9 +174,7 @@ export function DriftProvider({ children }: { children: React.ReactNode }) {
         ]);
         setLatestEvaluation(sim.evaluation);
       } catch (err) {
-        // Demo mode may fall back to a local simulation because it is explicitly
-        // labelled as demo data and is never presented as live monitoring.
-        setApiError(err instanceof Error ? err.message : 'Demo API unavailable; using local simulation');
+        setApiError('Live service is unavailable. Showing demo preview data.');
         const sim = buildSeededSimulation(fixtureMode);
         setSnapshots([sim.baseline, sim.target]);
         setBaselines([SEEDED_BASELINE_RECORD]);
@@ -154,7 +183,9 @@ export function DriftProvider({ children }: { children: React.ReactNode }) {
         setReports(buildSeededReports());
         setLatestEvaluation(sim.evaluation);
       } finally {
+        setLastUpdated(new Date().toISOString());
         setLoading(false);
+        setRefreshing(false);
       }
       return;
     }
@@ -172,6 +203,7 @@ export function DriftProvider({ children }: { children: React.ReactNode }) {
       setReports(r);
       setPolicies(p);
       setAuditLogs(a);
+      setDataMode('live');
       if (r.length > 0 && r[0].gateDecision) {
         setLatestEvaluation({
           decision: r[0].gateDecision,
@@ -183,17 +215,23 @@ export function DriftProvider({ children }: { children: React.ReactNode }) {
           evaluatedAt: r[0].comparedAt,
           summary: r[0].payload.summary,
         });
+      } else {
+        setLatestEvaluation(null);
       }
     } catch (err) {
-      setApiError(err instanceof Error ? err.message : 'Unable to reach DriftGuard API');
-      // Provide seeded fallback state so UI remains inspectable
+      setApiError('Live service is unavailable. Showing demo preview data.');
+      // Offline preview state is explicitly labelled as fallback and never as live results.
+      setDataMode('fallback');
       setSnapshots([SEEDED_BASELINE]);
       setBaselines([SEEDED_BASELINE_RECORD]);
       setPolicies([SEEDED_POLICY_RECORD]);
       setAuditLogs(SEEDED_AUDIT_LOGS);
       setReports(buildSeededReports());
+      setLatestEvaluation(null);
     } finally {
+      setLastUpdated(new Date().toISOString());
       setLoading(false);
+      setRefreshing(false);
     }
   }, [fixtureMode, service]);
 
@@ -224,7 +262,7 @@ export function DriftProvider({ children }: { children: React.ReactNode }) {
       }
 
       const latestReport = reports[0];
-      if (latestReport) {
+      if (latestReport && dataMode === 'live') {
         const res = await api.evaluateGate({
           reportId: latestReport.id,
           service,
@@ -235,31 +273,30 @@ export function DriftProvider({ children }: { children: React.ReactNode }) {
         setGateDrawerOpen(true);
         await refreshAll();
       } else {
-        const sim = buildSeededSimulation('PASS');
-        setLatestEvaluation(sim.evaluation);
-        setAnnouncement(`Gate evaluated: ${sim.evaluation.decision}.`);
-        setGateDrawerOpen(true);
+        setAnnouncement('Connect the live API before evaluating a production gate.');
       }
     } catch (err) {
       setApiError(err instanceof Error ? err.message : 'Gate evaluation failed');
     } finally {
       setEvaluating(false);
     }
-  }, [environment, fixtureMode, refreshAll, reports, service]);
+  }, [dataMode, environment, fixtureMode, refreshAll, reports, service]);
 
   return (
     <DriftContext.Provider
       value={{
         service,
         setService,
+        services,
         environment,
         setEnvironment,
         fixtureMode,
         setFixtureMode,
+        dataMode,
         theme,
         toggleTheme,
         sidebarCollapsed,
-        setSidebarCollapsed,
+        setSidebarCollapsed: setSidebarCollapsedPersisted,
         commandOpen,
         setCommandOpen,
         gateDrawerOpen,
@@ -268,6 +305,8 @@ export function DriftProvider({ children }: { children: React.ReactNode }) {
         triggerGateEvaluation,
         evaluating,
         loading,
+        refreshing,
+        lastUpdated,
         apiError,
         snapshots,
         baselines,

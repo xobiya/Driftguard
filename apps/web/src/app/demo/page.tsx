@@ -2,10 +2,14 @@
 
 import { useState } from 'react';
 import type { DemoScenario } from '@driftguard/contracts';
+import { FlaskConical, ShieldCheck } from 'lucide-react';
 import { DriftDiffViewer } from '@/components/DriftDiffViewer';
-import { GateBadge } from '@/components/StatusBadge';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { GateBadge, StatusBadge } from '@/components/ui/StatusPrimitives';
+import { ErrorState } from '@/components/ui/StateViews';
 import { api, DemoSimulationResponse } from '@/lib/api';
 import { buildSeededSimulation } from '@/lib/fixtures';
+import { cn } from '@/components/ui/cn';
 
 const SCENARIOS: Array<{ key: DemoScenario; title: string; desc: string }> = [
   {
@@ -30,14 +34,17 @@ export default function DemoPage() {
     buildSeededSimulation('BLOCK'),
   );
   const [loading, setLoading] = useState<DemoScenario | null>(null);
+  const [offline, setOffline] = useState(false);
 
   const runScenario = async (scenario: DemoScenario) => {
     setLoading(scenario);
+    setOffline(false);
     try {
       const res = await api.runDemo(scenario);
       setResult(res);
     } catch {
       setResult(buildSeededSimulation(scenario));
+      setOffline(true);
     } finally {
       setLoading(null);
     }
@@ -45,13 +52,18 @@ export default function DemoPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight dg-text">Simulation / Demo Mode</h1>
-        <p className="mt-1 text-xs dg-text-muted">
-          Preview deterministic PASS, WARN, and BLOCK gatekeeper outcomes without mutating real
-          baselines.
-        </p>
-      </div>
+      <PageHeader
+        title="Simulation / Demo Mode"
+        subtitle="Preview deterministic PASS, WARN, and BLOCK gatekeeper outcomes without mutating real baselines."
+        badge={<StatusBadge tone="warning" label="DEMO FIXTURE" />}
+      />
+
+      {offline && (
+        <ErrorState
+          title="Demo API unavailable"
+          message="Showing a locally seeded simulation instead of the backend result."
+        />
+      )}
 
       <div className="grid gap-4 md:grid-cols-3">
         {SCENARIOS.map((s) => (
@@ -60,15 +72,20 @@ export default function DemoPage() {
             type="button"
             disabled={loading !== null}
             onClick={() => void runScenario(s.key)}
-            className={`dg-panel p-4 text-left transition dg-row-hover ${
-              result?.scenario === s.key ? 'ring-1 ring-emerald-500/50' : ''
-            }`}
+            aria-pressed={result?.scenario === s.key}
+            className={cn(
+              'dg-panel focus-ring p-4 text-left transition-colors hover:bg-hover/60 disabled:opacity-60',
+              result?.scenario === s.key && 'border-[var(--status-info-border)] bg-[var(--brand-soft)]',
+            )}
           >
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold dg-text">{s.title}</span>
-              <GateBadge status={s.key} />
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-ink">{s.title}</span>
+              <GateBadge status={s.key} compact />
             </div>
-            <p className="mt-2 text-xs dg-text-muted">{s.desc}</p>
+            <p className="mt-2 text-xs text-secondary">{s.desc}</p>
+            <span className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] text-[var(--brand-accent)]">
+              {loading === s.key ? 'Running…' : 'Run simulation'}
+            </span>
           </button>
         ))}
       </div>
@@ -78,16 +95,21 @@ export default function DemoPage() {
           <div className="dg-panel flex flex-wrap items-center justify-between gap-4 p-4">
             <div className="flex items-center gap-2.5">
               <GateBadge status={result.evaluation.decision} />
-              <span className="text-xs font-medium dg-text">{result.evaluation.message}</span>
+              <span className="text-xs font-medium text-ink">{result.evaluation.message}</span>
             </div>
-            <span className="font-mono text-xs dg-text-muted">
-              mutatedProductionBaseline:{' '}
-              <span className="text-emerald-600 dark:text-emerald-400">false</span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted">
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--status-healthy-text)]" aria-hidden="true" />
+              mutatedProductionBaseline: <span className="text-[var(--status-healthy-text)]">false</span>
             </span>
           </div>
           <DriftDiffViewer items={result.report.items} envIgnorePatterns={['DEBUG_*', 'OTEL_*']} />
         </div>
       )}
+
+      <p className="flex items-center gap-1.5 text-[11px] text-muted">
+        <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+        Demo data is explicitly labeled and never written to the live baseline or audit trail.
+      </p>
     </div>
   );
 }

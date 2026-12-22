@@ -78,7 +78,16 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`API ${res.status}: ${text || res.statusText}`);
+    let message = 'Unable to connect to DriftGuard service.';
+    try {
+      const parsed = JSON.parse(text) as { message?: string; error?: string };
+      if (typeof parsed?.message === 'string' && parsed.message.trim()) {
+        message = parsed.message;
+      }
+    } catch {
+      if (text && text.length < 120) message = text;
+    }
+    throw new Error(message);
   }
   return res.json() as Promise<T>;
 }
@@ -111,6 +120,11 @@ export const api = {
     apiFetch<GatePolicyRecord>(`/gate/policies/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(data),
+    }),
+  ingestSnapshot: (snapshot: unknown) =>
+    apiFetch<EnvironmentSnapshot>('/snapshots', {
+      method: 'POST',
+      body: JSON.stringify(snapshot),
     }),
   evaluateGate: (body: {
     targetId?: string;
